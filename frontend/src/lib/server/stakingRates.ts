@@ -147,16 +147,16 @@ export interface StakingRatesResponse {
 //   order-of-magnitude answer, which is what the UI's own disclosure says.
 const FALLBACK: Record<string, number> = {
   // ETH liquid staking
-  lido_eth:        2.24,
-  rocketpool_eth:  1.86,
+  lido_eth:        2.39,
+  rocketpool_eth:  1.84,
   ankr_eth:        2.62,
   coinbase_eth:    3.2,
   kraken_eth:      3.5,
   binance_eth:     3.1,
 
   // Solana
-  marinade_sol:    5.81,
-  jito_sol:        4.87,
+  marinade_sol:    5.8,
+  jito_sol:        4.97,
   native_sol:      6.5,   // generic Solana native staking
 
   // Cosmos / ATOM. stride_atom, stride_inj and stride_tia went 2026-10-14: Stride is
@@ -203,21 +203,21 @@ const FALLBACK: Record<string, number> = {
 
   // ── Liquid-staking / restaking protocols (live via DeFiLlama Yields) ────────
   // ETH LSTs & restaking
-  frax_eth:         2.74,
-  stakewise_eth:    2.43,
-  stader_eth:       2.14,
+  frax_eth:         2.72,
+  stakewise_eth:    2.4,
+  stader_eth:       2.05,
   swell_eth:        0.64,
-  renzo_eth:        1.41,
-  kelp_eth:         2.76,
-  puffer_eth:       1.59,
+  renzo_eth:        1.8,
+  kelp_eth:         2.44,
+  puffer_eth:       1.93,
   origin_eth:       2.65,
-  bedrock_eth:      2.54,
-  etherfi_eth:      2.37,
+  bedrock_eth:      2.02,
+  etherfi_eth:      2.29,
   // Solana LSTs
-  sanctum_sol:      5.4,
+  sanctum_sol:      5.16,
   ankr_sol:         6.2,
   // Avalanche LSTs
-  benqi_avax:       3.29,
+  benqi_avax:       4.17,
   ankr_avax:        0.21,
   // Polygon / BNB LSTs
   stader_matic:     3.45,
@@ -227,14 +227,14 @@ const FALLBACK: Record<string, number> = {
   // pSTAKE closed its liquid staking after 2025-12-31 and Quicksilver was exploited and
   // wound down in June 2026, so there is no rate to publish; the catalog marks both defunct.
   // Polkadot / Kusama LSTs
-  bifrost_dot:     3.72,
-  bifrost_ksm:     7.24,
+  bifrost_dot:     3.37,
+  bifrost_ksm:     7.27,
   // Bitcoin LST
-  lombard_btc:      0.98,
+  lombard_btc:      1.16,
 }
 
 /** When the FALLBACK_MEASURED keys were read from live upstreams. */
-const FALLBACK_MEASURED_ON = '2026-11-23'
+const FALLBACK_MEASURED_ON = '2026-11-30'
 
 /**
  * How long a measured reading stays worth publishing. Owner decision 2026-09-18.
