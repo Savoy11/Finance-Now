@@ -371,8 +371,8 @@ export const DATA_SOURCES: DataSourceEntry[] = [
   },
   {
     id: 'security-returns', surface: 'Trailing returns (1M/3M/YTD/1Y)', module: 'equities',
-    route: '/live-data/security-returns', status: 'key-gated', providers: [TIINGO],
-    notes: 'One request per symbol now (the batched source was withdrawn), so the route serves up to 60 named symbols and REFUSES whole-universe requests rather than silently truncating. Screening and sorting funds by trailing return is off as a result; the Returns columns are still live for the visible page.',
+    route: '/live-data/security-returns', status: 'key-gated', providers: [TIINGO, FMP],
+    notes: 'One request per symbol now (the batched source was withdrawn), so the route serves up to 60 named symbols and REFUSES whole-universe requests rather than silently truncating. Screening and sorting funds by trailing return is off as a result; the Returns columns are still live for the visible page. FMP backs Tiingo up per symbol since T-470 (D242), on the dividend-adjusted reader so the basis matches — fallback traffic only (free tier: 250 calls a day), and on free FMP keys it serves stocks while most funds answered 402 (measured 2026-09-18), so funds largely still rest on Tiingo.',
   },
   {
     id: 'market-news', surface: 'Stock market news', module: 'equities',
@@ -402,6 +402,16 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     id: 'company-profile', surface: 'Company profile', module: 'equities',
     route: '/live-data/company-profile', status: 'live',
     providers: [SEC_EDGAR, { name: 'Wikipedia', host: 'en.wikipedia.org', role: 'fallback', auth: 'none' }],
+  },
+  {
+    id: 'stock-holders', surface: 'Who holds a stock (institutions + funds)', module: 'equities',
+    route: '/live-data/stock-holders', status: 'live',
+    providers: [
+      { name: 'SEC Form 13F data set', host: 'www.sec.gov', url: 'https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets', role: 'primary', auth: 'none' },
+      { ...SEC_EDGAR, name: 'SEC N-PORT filings (catalog funds)', host: 'www.sec.gov' },
+    ],
+    staticData: ['stockHolders.generated.json'],
+    notes: 'Built offline by `npm run holders:build` over every NYSE & Nasdaq common stock on the SEC exchange list — the search’s own T-450 universe (T-471; widened same day, D244): institutional totals from the quarterly 13F structured data set, fund rows from each catalog fund’s newest N-PORT filing, joined on CUSIPs derived under scripts/lib/stockCusips.ts’ independent-filer rules (two fund families, or enough 13F filers naming the company) and pinned in the generated file. Since 2026-11-25 (T-472, D245) the build reads TWO quarterly sets — the newest and the one before (isPriorQuarter refuses anything else) — and each stock carries its quarter-over-quarter change: prior totals and the largest increases, reductions, new stakes and exits, withheld on D170’s split band and marked “not in the prior quarter” for a CUSIP absent from it. The route fetches nothing at request time. Treasury/outstanding share figures come from /live-data/company-facts, not this route.',
   },
   {
     id: 'stock-universe', surface: 'Stock Registry universe', module: 'equities',

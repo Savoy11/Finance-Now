@@ -198,6 +198,36 @@ export const DATA_METHODS: readonly MethodSection[] = [
     ],
   },
   {
+    id: 'stablecoin-peg-history',
+    title: 'Stablecoin peg history',
+    decided: '2026-11-24',
+    paragraphs: [
+      'For each dollar-pegged coin the Reserve Monitor follows, the Monitor and the coin’s own page show how the coin’s price has sat against $1 over the last 90 days: the largest move from $1 and the day it happened, how many daily readings were more than half a percent from $1, and the readings as a small chart.',
+      'The readings are DefiLlama’s one price per day — not exchange closing prices. The move from $1 is the reading minus one dollar, as a percent. A day the feed carries no reading for a coin is left out and the counts say how many days were covered; a missing day is never read as $1.',
+      'A coin pegged to something other than the dollar gets no history here: the readings are dollar prices, so its distance from its own peg cannot be read from them, and the coin is named as excluded rather than given a wrong figure. Figures and dates only: no grade, no word like “stable”, and no alert rings on any of it.',
+    ],
+  },
+  {
+    id: 'defi-protocol-value',
+    title: 'A DeFi coin’s protocol value locked',
+    decided: '2026-11-24',
+    paragraphs: [
+      'Some coins govern a DeFi protocol — software holding deposits people can check on the blockchain. For those coins, the coin’s page shows the value locked in that protocol, its change over 24 hours and 7 days, and what kind of protocol it is, from DefiLlama’s protocol feed.',
+      'A protocol usually appears in that feed as several entries — its versions and products — so the figure shown adds the entries that belong to the protocol, matched by a hand-kept list, never by name or ticker. The change is worked out from each part’s own change: a part’s value a day ago is its value now divided by one plus its change, and the whole’s change compares today’s total with that total. If any counted part reports no change, none is shown for that window. The kind shown is the largest part’s.',
+      'The figure measures the protocol, not the token, and the page says so: the token’s price is not a claim on that value. A coin whose protocol the feed carries no dependable value for shows nothing rather than a wrong figure.',
+    ],
+  },
+  {
+    id: 'stock-ownership',
+    title: 'Who holds a stock',
+    decided: '2026-11-24',
+    paragraphs: [
+      'A stock’s page shows the company’s own share split — shares issued, shares the company holds back itself (treasury shares), and shares in the market — each read from the company’s SEC filings with its own filing date, since the three are not always reported on the same day. A company that cancels the shares it buys back has no treasury shares to report, and the page says that rather than showing a blank. The treasury figure as a share of issued shares is worked out here: treasury divided by issued.',
+      'Below that sits what professional investment managers reported holding. US managers over a size threshold must report their holdings to the SEC each quarter (Form 13F), and the page adds those reports up: total shares reported, how many managers, and the largest ten. The percent shown is that total divided by the company’s own count of shares in the market. The totals are as managers filed them — a share lent into a short sale is counted by two managers at once, and a parent firm and its subsidiary can each report the same shares — so the total can honestly top the company’s own count, and the page says so. Reports cover a quarter end and arrive up to 45 days later. When the company’s share count has moved by a split’s magnitude since its last annual report — the same signal that withholds P/E and dividend yield — the quarter’s reported shares and today’s count may not be in the same units, so the shares still show but no percent is worked out between them until the next annual report. The page also shows what changed since the quarter before: the prior quarter’s total and manager count, and the managers whose filed stakes grew or shrank the most, with those that appeared or left — both quarter-end dates stated, each manager’s name linking to its own SEC filings. The same split signal withholds the whole comparison, and a stock whose security identifier was not in the prior quarter’s filings says so instead of comparing — “every holder is new” would describe the identifier, not buying.',
+      'A second list shows which of the funds this app tracks hold the stock, from each fund’s own portfolio filing (Form N-PORT), with each figure dated by that filing. Funds beyond this app’s catalog are not counted, and the list says how many funds were read. The figures cover every NYSE and Nasdaq common stock on the SEC’s own listing file — the same list the app’s stock search uses. The two lists are joined to the stock through its security identifier (CUSIP), worked out from the filings themselves: an identifier counts only when at least two independent fund companies’ filings agree on it under the same company name at a consistent per-share price, and a stock whose identifier cannot be settled that way shows no figures rather than guessed ones.',
+    ],
+  },
+  {
     id: 'coin-supply',
     title: 'Coin supply and price history',
     decided: '2026-11-07',
@@ -255,6 +285,7 @@ export const DATA_METHODS: readonly MethodSection[] = [
       'The return on a tracked portfolio is money-weighted. It is the yearly rate at which every amount you put in, from the day you put it in, would grow to what you took out plus what you hold now. Money in is each purchase and each transfer in, a starting position included, at what it cost with its fee. Money out is each sale, after its fee, and each cash income payment. Units received as income and splits move no money, and a cancelled trade is left out.',
       `It is shown as a yearly rate only once the first money put in is ${YEARLY_AFTER_DAYS} days old. Before that, or when the starting position has no date, the plain total return is shown: what you hold now plus what you took out, less what you put in, as a share of what you put in. No figure is shown while any holding has no live price, since a holding is never valued at its cost, or after a transfer out, since the app does not know what the units moved out were worth.`,
       'How a tracked portfolio’s money splits, and what its funds hold, are shares of the live value of the holdings that have a live price. Any holding without one is named and left out. The Portfolio Builder’s drift check reads a tracked portfolio the same way, each holding by its share of the live value; it names every holding left out, however little it cost, because what it cost says nothing about what it is worth now, and the buy and sell amounts are worked out without it. The Daily Brief is sent only the names of the holdings, never how much is held or what it cost.',
+      'Beside the return, a tracked portfolio can show what the same money would be worth had each amount gone into one broad index fund the reader picks from a short list. Each amount put in buys, and each amount taken out sells, at that fund’s closing price on or after its date, with the fund’s payouts reinvested (its dividend-adjusted closing prices), and what remains is valued at the newest close; the same yearly-rate arithmetic prices the path. The fund path shows a per-year rate only while the portfolio’s own return shows one — before the first money is a year old both sides show the plain total return, so a short path is never annualized beside one that is not. Two figures are shown side by side with this method; no word judges the difference. No figure is shown when an amount has no date, when the fund’s available history starts after the first money went in (nothing is guessed backwards), when the history available does not include the fund’s payouts, or when an amount taken out is more than the replayed path would have held that day.',
     ],
   },
   {

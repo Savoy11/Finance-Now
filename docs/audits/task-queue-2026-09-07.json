@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 421,
-  "outstanding": 405,
+  "total_verified": 422,
+  "outstanding": 416,
   "by_status": {
-   "closed": 278,
+   "closed": 289,
    "parked": 120,
    "open": 7,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 112,
-   "either": 56,
+   "remote-dev": 119,
+   "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 278,
-  "counts_recomputed_on": "2026-11-21",
+  "closed_by_annotation": 289,
+  "counts_recomputed_on": "2026-11-26",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 405
+  "total": 416
  },
  "blocking_decisions": [
   {
@@ -17362,6 +17362,562 @@
      "mcp-server/src/index.ts",
      "frontend/src/lib/legal/dataMethods.ts",
      "docs/decisions/2026-11-11-owner-decisions.md"
+    ]
+   }
+  },
+  {
+   "id": "T-466",
+   "title": "Rehearse the launch flip: run the dark sign-in kit end to end against a scratch database (npm run launch:rehearse)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-24, D242)",
+    "why": "Proposal 1 of docs/proposals/2026-11-22-proposals.md, proposed P1 (Importance high, Efficiency high, Practicality very good); the owner approved it (D242: \"Approve (Recommended)\"). Nothing was built by the approval."
+   },
+   "owner_role": "either",
+   "category": "process",
+   "effort": "medium",
+   "related_ids": [
+    "D242",
+    "D232",
+    "D233",
+    "D234",
+    "D235",
+    "D174",
+    "T-131",
+    "T-363",
+    "D229"
+   ],
+   "summary": "The launch recipe is environment-only (D232: FN_REQUIRE_AUTH=true, AUTH_SECRET, FN_SITE_OPEN=true — no code change) and every piece of the built-dark account stack is unit-tested, but no process has ever run them together with the flags on: the wall redirect, consent-gated sign-up (migration 0009), sign-in, TOTP enrollment + a code at sign-in + a recovery code (0012), D234 entitlements (standard modules on; Builder \"not included\" until npm run entitlements grants it), \"Download my data\", and the WORM audit log (0013) refusing an UPDATE. Ten of the fourteen migrations are annotated \"until it runs, 503\". The repo’s recorded lesson (the 2026-10-17 model-swap finding) is that per-piece green plus never-run breaks silently, and the walled mode’s first real run is currently scheduled for launch day. A report-only harness, npm run launch:rehearse, boots the app with the launch environment against a scratch Postgres migrated from zero, walks one account through the whole stack and reports PASS per step; exit 2 (inconclusive) when there is no server or no scratch database, the probe convention. It fixes nothing and deletes nothing: it takes an explicit scratch DATABASE_URL (never the ambient one) and leaves the scratch database in place, named in the report, the owner’s to remove by hand (the no-deletion standing rule). Optional second pass, same harness: FN_SITE_OPEN unset, asserting the D174 site lock answers 401/redirect-to-/owner. Explicitly NOT T-131 (the flip itself) or T-363 (staging on a host, D229): both stay parked as they are.",
+   "next_action": "Build the harness in the probe pattern (scripts/, an npm script, exit codes 0/1/2), driving the app’s real routes over HTTP: the wall redirect; sign-up refused without electronicConsent and accepted with it; sign-in; TOTP enroll, confirm, a code at sign-in, a recovery code; entitlements before and after npm run entitlements -- --grant builder; GET /api/user/export; and audit_log holding the walk’s rows with an UPDATE refused by the WORM trigger. A cloud container can run it against a local Postgres; the owner’s machine also works. Keep it report-only, take the scratch DATABASE_URL explicitly, and name the scratch database in the report.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 1",
+     "quote": "start the app with the launch environment (`FN_REQUIRE_AUTH=true`, `AUTH_SECRET`, `FN_SITE_OPEN=true`) against a scratch Postgres migrated from zero"
+    },
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 1",
+     "quote": "per-piece green plus never-run is how a whole breaks silently"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built AND RUN: npm run launch:rehearse (scripts/launch-rehearse.ts) boots the app with the launch environment against an explicit scratch Postgres migrated from zero and walks one account through the whole built-dark stack, reporting PASS/FAIL per step — and its first real run (2026-11-24, from a cloud container running its own Postgres 16) passed 18 of 18: migrate-from-zero (36 tables), boot, the wall redirect, sign-up refused without the consent box and accepted with it, sign-in, TOTP enrollment with ten recovery codes, totp_required after enrollment, the replay guard refusing the window’s used code, the next window’s code and a recovery code each signing in, Builder not-included-and-grant-locked then granted by the owner command and seen by the account, “Download my data” carrying the account’s own audit rows, the audit log holding the walk’s nine events (the replay refusal logged as signin_code_failed) with UPDATE and DELETE refused by the WORM trigger, and — under --site-lock, with FN_ADMIN_TOKEN set so the D174 lock binds on localhost (D193) — pages redirecting to /owner and data routes answering 401. So the launch flip is now a re-run of something known to work. THE RUN ALSO MOVED THE RECIPE: D232’s three variables do not boot Auth.js off Vercel — AUTH_TRUST_HOST=true is needed as well — and dev mode must set FN_ALLOW_LOCAL_USER=false to match production; both are in the report’s closing lines and CLAUDE.md’s launch-flip note. Safety as specified: report-only (exit 0/1, 2 inconclusive, the probe convention), the scratch --db explicit and refused when it equals the ambient DATABASE_URL, nothing deleted — the scratch database is left in place, named in the report. Guarded by launchRehearse.test.ts (the npm wiring, the ambient-URL refusal, the no-deletion scan, the launch env, the exit-code convention, the named steps and both forbidden WORM writes).",
+    "approved_by": "owner, D242 (recorded 2026-11-24): “Approve (Recommended)” on the proposal this item filed; built and run the same pass",
+    "evidence": [
+     "frontend/scripts/launch-rehearse.ts",
+     "frontend/src/lib/server/__tests__/launchRehearse.test.ts",
+     "frontend/package.json",
+     "CLAUDE.md"
+    ]
+   }
+  },
+  {
+   "id": "T-467",
+   "title": "Stablecoin peg-deviation history on the Reserve Monitor: largest move from peg, days off, and a sparkline over 90 days",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-24, D242)",
+    "why": "Proposal 2 of docs/proposals/2026-11-22-proposals.md, proposed P2 (Importance medium-high, Efficiency high, Practicality good); the owner approved it (D242: \"Approve (Recommended)\"). Nothing was built by the approval; the first step is the owner’s fixture read."
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D242",
+    "D190",
+    "D204",
+    "T-449",
+    "T-455",
+    "D96",
+    "D163"
+   ],
+   "summary": "The Reserve Monitor states the peg question’s present tense only: /live-data/reserves serves today’s price (or null), supply change (T-449) and chain split, and the alert bell fires on a current deviation — nothing answers \"has this coin actually held its peg?\", the question a reserve monitor exists for. Add, per monitored coin, over the last 90 days: the largest distance its price moved from its peg and the date it happened, the number of days it closed more than half a percent off, and a price-vs-peg sparkline — on the Monitor and each stablecoin’s own Reserves tab. Figures and dates only: no grade, no band, no \"stable/unstable\" word, no alert (the posture D204 chose for supply). The history lives on the Monitor’s own registered host (stablecoins.llama.fi, covered by the DefiLlama sourceTerms entry), and coins are already picked by DefiLlama id (pickMonitoredStablecoins, D190), so the history request reuses the same ids — no ticker matching. A deviation count is arithmetic on published prices, the kind D14 kept; it is not a per-coin risk score (RP-6): no composite, no verdict, each figure named and dated.",
+   "next_action": "GATE FIRST (the T-455 fixture rule): read one real response of DefiLlama’s per-coin stablecoin history endpoint on the owner’s machine and copy it into the repo as a test fixture before any parser relies on field names — a cloud session cannot reach the host, and if the endpoint carries no usable prices the item dies at that step having cost an hour. Then: pure, tested aggregation with an injectable now (lib/data/), the route extension on /live-data/reserves or a sibling, the surfaces, a methods-page entry (D163); SourceLine unchanged (same provider).",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 2",
+     "quote": "the largest distance its price moved from its peg and the date it happened, the number of days it closed more than half a percent off, and a small price-vs-peg sparkline"
+    },
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 2",
+     "quote": "One real response read first, on your machine"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built the same day, with the gate satisfied in substance rather than skipped: the item’s opened block said a cloud session cannot reach the host, and that claim was measured false for this environment — stablecoins.llama.fi answered through the proxy, so the one-real-response-first rule (T-455) was met here, exactly as T-469’s was: /stablecoinprices was read whole (one request, one price per coin per day since 2020, keyed by the geckoIds DEFILLAMA_STABLECOINS already records per monitored coin, D190), and a dated 95-row excerpt is the repo’s test fixture. Built on it: /live-data/reserves?history=1 (the Monitor’s response untouched; prices cached an hour — the feed adds one row a day) serves each dollar-pegged monitored coin’s last 90 readings against $1 — the largest move with its date, the readings more than 0.5% off, coverage — excluding a coin pegged to another currency with the reason (the readings are dollar prices; the fixture’s euro control EURS sits near $1.09). PegHistoryPanel renders the sparkline and the two figures on the Monitor’s detail panel and each stablecoin’s Reserves tab; a missing day is counted out, never read as $1, and the copy calls them daily readings, never closes. No grade, band, “stable” word or alert (D204). Methods page gains the section (D163). Measured on the real window as the fixture was cut: USDT’s largest move −0.218% on 2026-11-20, zero days past the threshold — the checkable fact the surface exists to state, pinned by a test. 13 tests: window and dedup rules, the stats arithmetic, the missing-day rule, every monitored geckoId finding readings in the real excerpt, the euro control, wiring and no-grade-word pins.",
+    "approved_by": "owner, D242 (recorded 2026-11-24): “Approve (Recommended)” on the proposal this item filed; built the same day",
+    "evidence": [
+     "frontend/src/lib/data/pegHistory.ts",
+     "frontend/src/lib/data/__tests__/pegHistory.test.ts",
+     "frontend/src/lib/data/__tests__/fixtures/llama-stablecoinprices-2026-11-24.json",
+     "frontend/src/app/live-data/reserves/route.ts",
+     "frontend/src/components/analytics/reserves.tsx",
+     "frontend/src/app/(dashboard)/assets/[id]/page.tsx",
+     "frontend/src/lib/legal/dataMethods.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-468",
+   "title": "\"This week\" on Headlines: next Fed meeting, next CPI/jobs/GDP/PCE release, and watchlist earnings, on the landing page",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-24, D242)",
+    "why": "Proposal 3 of docs/proposals/2026-11-22-proposals.md, proposed P2 (Importance medium, Efficiency very high, Practicality very good); the owner approved it (D242: \"Approve (Recommended)\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "small",
+   "related_ids": [
+    "D242",
+    "T-456",
+    "D211",
+    "T-458",
+    "D213"
+   ],
+   "summary": "Every piece exists and none reaches the landing page: lib/data/fomcCalendar.ts and lib/data/releaseCalendar.ts (hand-kept, keyless, review-clocked — T-456, D211) render on /macro, /macro/rates and /equities/calendar; /live-data/earnings-dates (T-458, D213) marks watchlist stocks reporting within 14 days — on the Watchlist page. Headlines — the landing page: / and post-login both arrive there — renders a top strip and per-module news sections and not a single date. Add a one-line strip (or small card) at the top: the next Fed meeting, the next CPI / jobs / GDP / PCE release, and, for stocks on the user’s watchlists, earnings expected in the coming days, each linking to the page that has the detail. Sections follow the entitlement store exactly as the news sections do: macro dates with the Macro or Equities module on, earnings rows with Equities on; a reader with neither sees no strip. The overlap with the Watchlist marks and MacroCalendarCard is the point: those surfaces keep the detail, the landing page gets the glance.",
+   "next_action": "Build it on Headlines from the existing parts: the two hand-kept tables (no fetch), /live-data/earnings-dates for watchlist symbols (the strip’s only fetch, inheriting T-458’s \"expected, by source\" labelling), and MacroCalendarCard’s data path or a thin shared helper in components/markets (module rule 1 allows the import from a core page). Entitlement gating per section, and a test pinning the gating — including that a reader with neither module gets no strip at all.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 3",
+     "quote": "Every piece exists and none reaches the landing page."
+    },
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 3",
+     "quote": "those surfaces keep the detail, the landing page gets the glance"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built as the “Coming up” strip (the pass’s working name was “This week”; the shown heading is the honest one, since the next release can sit weeks out). lib/data/thisWeek.ts picks the next Fed decision (tentative flagged past the next meeting, the Board’s rule), the next release of each kind and the watchlist stocks inside T-458’s 14-day window, each row carrying its publisher’s citation; ThisWeekStrip renders the chips on Headlines with the citations printed visibly (D211), caps earnings at six with a “+N more” link to the Market Calendar, and mounts nothing with neither module on. The earnings request fires only with Equities on and stocks on a watchlist; the macro dates fetch nothing. 12 tests: next-of-each picking against the real tables, window and sort, agency citations, entitlement gating, the mount.",
+    "approved_by": "owner, D242 (recorded 2026-11-24): “Approve (Recommended)” on the proposal this item filed; built the same day",
+    "evidence": [
+     "frontend/src/lib/data/thisWeek.ts",
+     "frontend/src/components/markets/ThisWeekStrip.tsx",
+     "frontend/src/lib/data/__tests__/thisWeek.test.ts",
+     "frontend/src/app/(dashboard)/headlines/page.tsx"
+    ]
+   }
+  },
+  {
+   "id": "T-469",
+   "title": "DeFi coin pages: the protocol’s value locked, its 24h/7d change and category, from the feed the app already polls",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-24, D242)",
+    "why": "Proposal 4 of docs/proposals/2026-11-22-proposals.md, proposed P2 (Importance medium, Efficiency very high, Practicality very good); the owner approved it (D242: \"Approve (Recommended)\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "small",
+   "related_ids": [
+    "D242",
+    "D190",
+    "T-449",
+    "T-459",
+    "T-461",
+    "D163"
+   ],
+   "summary": "app/live-data/defi-tvl/route.ts polls api.llama.fi/protocols every 5 minutes and parses name, tvl, change_1d, change_7d and category, then keeps the top 50 for its one consumer, the crypto TA page’s Market Structure panel — so a reader on AAVE’s page cannot see Aave’s value locked while the app downloads it continuously. The catalog files ten coins as assetType ‘defi’; about six have a clean protocol (UNI, AAVE, MKR, CRV, LDO, SNX). Add a small card on those coin pages: the value locked in the protocol, its 24-hour and 7-day change, and its DefiLlama category, with one plain line that this measures the protocol, not the token — the token’s price is not a claim on that value. Coins with no protocol (GRT, LINK, AMPL, vBUSD) show nothing. Stocks got their filings (T-461), funds their N-PORT figures (T-459), stablecoins their supply (T-449); DeFi tokens are the one catalog kind whose underlying thing has a public fundamental the app holds and does not show. Facts only; the TA panel’s aggregates are untouched. No network dependency: the fields are confirmed in the route’s own parser today.",
+   "next_action": "A hand-kept coin→protocol map held by a test, never a name or ticker match (D190’s lesson; the COINMETRICS_ASSETS pattern), resolved against the full protocol list before the route’s top-50 slice so a mapped protocol outside the top 50 still resolves. A serving shape on the existing route (or a thin ?protocols= view of the same fetch), the card on the coin page, a methods-page line (D163). Optional and NOT assumed: per-protocol fee revenue from the fees overview endpoint — its per-protocol fields are unconfirmed, so it takes the same one-read-first gate as T-467, or stays out.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 4",
+     "quote": "The data is already fetched and shown nowhere a coin reader looks."
+    },
+    {
+     "file": "frontend/src/app/live-data/defi-tvl/route.ts",
+     "lines": "53-54",
+     "quote": "name: string; tvl: number; change_1d: number | null; change_7d: number | null; category: string"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built, with the map grounded on the real feed first (read 2026-11-24 from this environment, which can reach api.llama.fi — the dated excerpt is the test fixture). What the feed showed changed two of the proposal’s assumptions, both recorded: gecko_id cannot be the join (null on most version entries; no Uniswap entry names ‘uniswap’), so the hand-kept map matches by parentProtocol/slug and the figure SUMS the protocol’s parts (Aave is seven entries), the combined 24h/7d change running each part’s own figure through its prior value and withheld when any counted part lacks one; and SNX is deliberately unmapped — the feed reports almost nothing for Synthetix’s current versions — so five coins carry the card (UNI, AAVE, MKR→Sky, CRV, LDO) and every unmapped catalog DeFi coin names its reason, a new one failing the map test until decided. /live-data/defi-tvl?coin= serves it from the same 5-minute-cached fetch, the panel’s response untouched; the card always carries the protocol-not-token line; the methods page gains the section (D163). 12 tests against the fixture plus arithmetic and wiring pins.",
+    "approved_by": "owner, D242 (recorded 2026-11-24): “Approve (Recommended)” on the proposal this item filed; built the same day",
+    "evidence": [
+     "frontend/src/lib/data/defiProtocols.ts",
+     "frontend/src/lib/data/__tests__/defiProtocols.test.ts",
+     "frontend/src/lib/data/__tests__/fixtures/llama-protocols-2026-11-24.json",
+     "frontend/src/components/assets/CoinProtocolCard.tsx",
+     "frontend/src/app/live-data/defi-tvl/route.ts",
+     "frontend/src/lib/legal/dataMethods.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-470",
+   "title": "security-returns: an FMP dividend-adjusted rung behind Tiingo — closing D21’s one named no-fallback surface",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-24, D242)",
+    "why": "Proposal 5 of docs/proposals/2026-11-22-proposals.md, proposed P2 (Importance medium, Efficiency high, Practicality very good); the owner approved it (D242: \"Approve (Recommended)\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "ops-infra",
+   "effort": "small",
+   "related_ids": [
+    "D242",
+    "D21",
+    "T-441",
+    "D138",
+    "T-401",
+    "D241",
+    "T-425"
+   ],
+   "summary": "The trailing 1M/3M/YTD/1Y returns (/live-data/security-returns: the Stock and Fund registries’ Returns columns and the stock pages) come from Tiingo alone — the D21 record calls the surface \"the only one with no fallback at all\" and the coverage matrix lists Tiingo under one-vendor surfaces for it. The 2026-09-18 reason (no free, held provider with adjusted closes) was overtaken by T-441 (D138): lib/api/live/fmpHistory.ts reads FMP’s /dividend-adjusted daily history on Tiingo’s basis (splits and dividends taken out, so the two sources cannot disagree about what a return means) for the chart and OHLCV ladders; the returns route was never revisited. The risk is no longer hypothetical: D241 just removed a quote rung at launch (Finnhub, enquiry dropped) and Tiingo’s own permission enquiry is drafted and unsent (T-425). Add the rung: when Tiingo serves nothing for a symbol, compute the same returns from fmpHistory, keep the route’s per-symbol adjusted labelling (T-401), and say in source which rung served. Free-tier limits stated, not hidden (D21): on free FMP keys the endpoint serves stocks but answered 402 for QQQ, VOO and VTSAX (measured 2026-09-18, quoted in fmpHistory.ts), so the rung mostly protects the stock side and most funds join only on the deferred paid plan; FMP’s 250-calls-a-day free budget is why it serves fallback traffic only, never a second always-on source. Tiingo’s no-persistent-cache condition is Tiingo’s alone and does not bind the FMP rung. Nobody benefits visibly today, and that is stated plainly: this is resilience, not a new figure.",
+   "next_action": "Wire fmpHistory behind Tiingo in the returns route, per symbol, only when Tiingo returned nothing usable; keep the 60-symbol cap and the ?universe= refusal; label source and adjusted per row. Tests: the fallback order, the 402 path (the symbol stays a dash, never an error), and that the rung is never called while Tiingo answered. When built, update dataSources’ limits so the coverage matrix sees the second rung, and the D21 \"only one with no fallback\" line in CLAUDE.md.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-22-proposals.md",
+     "lines": "Proposal 5",
+     "quote": "This is D21’s one named zero."
+    },
+    {
+     "file": "frontend/src/lib/api/live/fmpHistory.ts",
+     "lines": "9-11",
+     "quote": "FMP’s /dividend-adjusted endpoint is on Tiingo’s [basis] … 402 for QQQ, VOO and VTSAX, measured 2026-09-18"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built. /live-data/security-returns computes a missing symbol’s returns from FMP’s dividend-adjusted daily history through T-441’s reader (Tiingo’s basis, so the rungs cannot disagree about what a return means): never called for a symbol Tiingo answered (fallback traffic only, the free tier’s 250 calls a day), cached 900s (Tiingo’s no-persistent-cache condition is Tiingo’s alone), a 402 leaving the symbol a dash, and the /full fallback’s split-only closes labelled adjusted:false exactly as T-401 labels Tiingo’s. The response names the rung per symbol (sources) and overall (source gains fmp/mixed; consumers only test none). dataSources names FMP on the surface so the next coverage-matrix run sees the second rung, and CLAUDE.md’s “only one with no fallback” line now reads as history. 6 tests drive the fallback order, the 402 path, the basis labels, both keyless shapes and the universe refusal.",
+    "approved_by": "owner, D242 (recorded 2026-11-24): “Approve (Recommended)” on the proposal this item filed; built the same day",
+    "evidence": [
+     "frontend/src/app/live-data/security-returns/route.ts",
+     "frontend/src/lib/server/__tests__/securityReturnsRung.test.ts",
+     "frontend/src/lib/data/dataSources.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-471",
+   "title": "Stock pages: who holds a stock — issued/treasury/outstanding + institutional 13F totals, and the catalog funds holding it",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-24",
+    "by": "owner request (D243): two new sections on the stock pages, in the owner’s words — who holds a stock between institutions and treasury stock, and which mutual funds and ETFs own the most shares of a company",
+    "why": "Direct owner feature request, built the same day. Choices inside the build follow standing policy (facts-not-grades, D190 no-runtime-name-matching, D163 methods page in the same PR) and are recorded in D243 rather than newly ruled."
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "D243",
+    "D190",
+    "D163",
+    "D170",
+    "T-461",
+    "T-455",
+    "D244"
+   ],
+   "summary": "Two cards on /equities/[symbol] (StockOwnershipCards). Card one: the company’s own share split — shares issued, treasury shares and shares outstanding, each with its own filing date, from the SEC companyfacts file the page already downloads (lib/utils/shareStructure.ts: prefers the current TreasuryStockCommonShares tag over the stale pre-2023 name; a share-retiring company such as Apple reads \"no treasury shares reported\", never a dash or a fabricated 0; an instant older than 18 months is a stray from a per-class filer — Berkshire’s newest untagged count is from 2011, Nike’s 2015, both measured — and is never served) — then what institutional managers reported for the quarter: total shares, manager count, the largest ten and the percent of outstanding, from the SEC’s quarterly Form 13F structured data set (3.83M holdings rows streamed; one effective filing per manager under the form’s own amendment semantics — latest restatement plus later new-holdings amendments; SH rows only, option rows excluded). Card two: the catalog funds holding the stock, largest first, each row dated by its fund’s N-PORT filing, with the fund count derived. As-filed limits said on the card: totals can top the company’s own count (short-sale double counting, parent and subsidiary both reporting), 45-day filing lag, only this app’s funds counted; a multi-class symbol (BRK-B, GOOGL) shows shares with no percent since the company-wide count covers every class. The stock↔CUSIP join is derived from the filings and pinned in stockHolders.generated.json (D190): a CUSIP counts only when two independent fund families agree on it under the same company name (matched against the SEC’s own registrant title, core-equality, never a prefix — a prefix handed \"Apple\" the Apple Hospitality REIT’s CUSIP on the first trial) at a per-share price consistent with the median (so one filer’s unit error cannot veto what fifty clean rows support — the all-or-nothing rule lost MSFT, GOOGL and TSLA on the first full run); class lines every filer names identically are decided by the 13F set’s own TITLEOFCLASS column; anything short resolves to nothing with the reason recorded and shown in plain words. 79 of 79 catalog stocks resolved. WIDENED the same day (D244), at the owner’s word (\"I want to confirm all searchable stocks are being considered\"): the build runs over every NYSE & Nasdaq common stock on the SEC exchange list — the search’s own T-450 universe — with the 13F filers’ own issuer names as a second identity source beside the fund families (at least MIN_F13_NAME_ROWS independent managers dominantly naming the company; for a fund-less classless line the dominant class title must read as the common stock, since a company’s preferred, unit and note lines carry its name too), a fund-held line beating a 13F-only sibling (retired identifiers — BlackRock’s and Linde’s old CUSIPs, measured), and two listings claiming one CUSIP both refusing (Blue Owl Capital Inc beside Blue Owl Capital Corp, measured).",
+   "next_action": null,
+   "sources": [
+    "frontend/scripts/build-stock-holders.ts",
+    "frontend/scripts/lib/stockCusips.ts",
+    "frontend/scripts/lib/form13f.ts",
+    "frontend/src/lib/utils/shareStructure.ts",
+    "frontend/src/lib/data/stockHolders.ts",
+    "frontend/src/app/live-data/stock-holders/route.ts",
+    "frontend/src/components/markets/StockOwnershipCards.tsx"
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-24",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and run end to end in this container. npm run holders:build swept all 140 catalog funds’ newest N-PORT filings (103 read, 37 skipped, every one recorded as “not in the SEC fund ticker map” — the UITs such as SPY among them; a bond fund is in the 103 read and simply carries no stock rows) and streamed the SEC’s Q2 2026 13F set (3,830,274 rows, 8,891 effective filings for the 2026-06-30 period), writing stockHolders.generated.json with every one of the 79 catalog stocks resolved — 77 by the fund filings’ names against the SEC’s registrant titles, BRK-B and GOOGL by the 13F set’s class titles (both Berkshire lines file as \"Berkshire Hathaway Inc\", one at ~$500 and one at ~$749,000, measured). Sanity, measured: AAPL 9.70B of 14.53B outstanding across 6,111 managers — 66.8%, inside the published band; KO 7.040B issued − 2.738B treasury = 4.302B outstanding exactly; BRK-B’s 2011 stray count correctly refused. /live-data/stock-holders serves the file with nothing fetched at request time; /live-data/company-facts gains shareStructure; the audit checks both on AAPL. 40 new tests across shareStructure, the 13F rules (amendments, SH/option filters, top-N), the CUSIP rules (core-equality, median price band, class titles, ambiguity refusal) and the wiring pins; methods page section stock-ownership; 120-day staleness clock discovered by staleness:check. Building it found EDGAR’s company browse refusing any count not a round ten — every N-PORT listing surface had been failing on limit+2=12 — fixed in allowedBrowseCount (lib/server/nport.ts), which the N-PORT audit checks now exercise. Widened the same day at the owner’s word (D244): 4,269 of the SEC list’s 5,704 NYSE & Nasdaq common stocks resolved (2,510 fund-names, 726 fund+13f-names, 1,030 13f-names, 3 sibling-elimination; AAPL’s figures unchanged, TSM’s known ADR identifier confirmed, Novartis — held by no tracked fund — serves 135M ADSs across 1,604 managers topped by Fisher Asset Management, matching the published record). The 1,435 unresolved each carry their recorded reason; the page says it in plain words. The generated file went compact (manager-name dictionary + per-stock tuple lines, 3.3MB; hydrateStockHolders serves the named shape) and the route reports stocksCovered, which the audit holds above 3,000.",
+    "approved_by": "owner request itself (D243): the feature was asked for in the owner’s own words and built to standing policy; no new ruling was needed",
+    "evidence": [
+     "frontend/src/lib/data/stockHolders.generated.json",
+     "frontend/src/lib/server/__tests__/stockHolders.test.ts",
+     "frontend/src/lib/utils/__tests__/shareStructure.test.ts",
+     "frontend/src/lib/legal/dataMethods.ts",
+     "frontend/scripts/test-live-data.mjs",
+     "frontend/src/lib/data/stockHolders.generated.json (wide)",
+     "docs/decisions/2026-11-24-owner-decisions.md (D244)"
+    ]
+   }
+  },
+  {
+   "id": "T-472",
+   "title": "Stock pages: quarter-over-quarter institutional ownership change — the one-stock 13F diff on the Who Holds It card",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-25",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-25, D245)",
+    "why": "Proposal 1 of docs/proposals/2026-11-25-proposals.md, proposed P1 (Importance high, Efficiency high, Practicality good); the owner approved it (D245: \"Let’s apply all 5\"). Nothing was built by the approval."
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D245",
+    "T-471",
+    "D243",
+    "D244",
+    "D190",
+    "D170",
+    "D163"
+   ],
+   "summary": "Extend the Who Holds It card (T-471) with what changed since the previous 13F quarter, per stock: the change in total reported institutional shares and in the number of reporting managers, and the largest position changes among managers — biggest increases, biggest reductions, largest new stakes and largest exits, each in shares with both quarter-end dates shown. Same vocabulary as the shipped card: facts, dates, \"largest\" — no word like accumulation, conviction, bullish or smart money, and explicitly NO cross-stock \"most accumulated\" list (a ranked universe is the item-4 leaderboard shape; the one-stock diff is explanation of the asset the reader opened). The 2026-11-24 build already streams the full quarter’s 3.83M rows through foldInfoRow(), which holds per-CUSIP per-manager share totals in memory (scripts/lib/form13f.ts) before keeping only one quarter’s top ten, and npm run holders:build takes --set-url for any quarter’s zip — so the diff is computed in the build, where the full data lives, never from two shipped top-ten files. Hazards have named house guards: a split between the two quarters is withheld on D170’s share-count band (the card’s own institutionalPctWithheldForSplit precedent); a CUSIP absent from the prior quarter’s filings reads \"no comparison — the identifier was not in the prior quarter’s filings\", never \"every holder is new\"; amendment semantics (restatement vs add) are already per-quarter in effectiveFilings(). While the card is reworked, each top manager’s name gains a link to its own EDGAR filings page (the CIK is already in the data) — sources travel with figures. The 2026-11-24 code audit closed naming exactly this diff as the recorded opportunity; the owner commissioned the underlying surface twice in one day (D243, D244).",
+   "next_action": "Rebuild with two quarters: the build’s own latestSetUrl() confirms the newest published set on the SEC’s 13F data-set index page (if the 2026-09-30 period set is out, the whole card refreshes to it and the diff is Q3 vs Q2; else Q2 vs Q1 today, going current on the next 120-day rebuild — STOCK_HOLDERS_BUILT_ON). Compute the diff inside the build where per-manager totals exist; add a compact per-stock change block to stockHolders.generated.json (manager names reuse the existing dictionary; ~1–2 MB on the committed 3.3 MB file, rows per direction cappable); pure diff rules + tests on synthetic rows like stockHolders.test.ts; the card section with both quarter-end dates beside the existing as-filed notes; EDGAR filing links on manager CIKs; withhold on D170’s share band and on a CUSIP absent from the prior set; a methods-page line (D163). Build order per D245: after T-475, T-476, T-474 and T-473.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 1",
+     "quote": "the change in total reported institutional shares and in the number of reporting managers, and the largest position changes among managers — biggest increases, biggest reductions, largest new stakes and largest exits, each in shares with both quarter-end dates shown"
+    },
+    {
+     "file": "docs/audits/code-audit-2026-11-24.md",
+     "lines": "165-166",
+     "quote": "the generated holders file records everything needed for a \"top institutional buyers/sellers vs last quarter\" diff; that is the opportunity-scout’s call"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-26",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built: npm run holders:build reads TWO quarterly 13F sets — the newest and the one exactly three months earlier (isPriorQuarter refuses anything else, so a wrong “quarter before” never publishes; auto-picked from the SEC index, or --prior-set-dir/--prior-set-url) — and each resolved stock carries its change: the prior quarter’s total and manager count plus the largest increases, reductions, new stakes and exits (scripts/lib/holdersDiff.ts, ranked by the size of the move, capped at TOP_CHANGES), both quarter-end dates stated on the card, every manager’s name (top ten included) linking to its own SEC filings (managerFilingsUrl). D170’s split band withholds the whole section as it withholds the percent; a CUSIP absent from the prior set reads “not in the prior quarter”, never “every holder is new” (the retired-identifier hazard D244 measured); deliberately NO cross-stock “most bought” list (the item-4 line) and no accumulation vocabulary, scanned by test. The get_stock_holders tool passes the change block with its notes under the same withholdings. File regenerated over the 2026-06-30 and 2026-03-31 sets (the 2026-09-30 set was not yet published — confirmed on the SEC index; the diff goes current at the next rebuild): same 4,269 stocks, AAPL 9.36B → 9.70B across 6,011 → 6,111 managers. The audit harness asserts the change block; methods page and data-source notes updated in the same commit (D163).",
+    "evidence": [
+     "frontend/scripts/lib/holdersDiff.ts",
+     "frontend/scripts/build-stock-holders.ts",
+     "frontend/src/lib/data/stockHolders.generated.json (two-quarter build)",
+     "frontend/src/lib/server/__tests__/stockHolders.test.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-473",
+   "title": "Tracked portfolios: \"the same money in one index fund\" beside the return tile — the portfolio’s own dated cash flows replayed on a benchmark’s dividend-adjusted closes",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-25",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-25, D245)",
+    "why": "Proposal 2 of docs/proposals/2026-11-25-proposals.md, proposed P2 (Importance high if approved, Efficiency high, Practicality medium) — put to the owner as a decision first, after two scout passes had cut it for advice-adjacency without asking; D245 is that decision; the owner approved it (D245: \"Let’s apply all 5\"). Nothing was built by the approval."
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D245",
+    "T-453",
+    "D237",
+    "T-441",
+    "T-470",
+    "D170",
+    "D163"
+   ],
+   "summary": "On a tracked portfolio, one more pair of figures beside the T-453 return tile: the value the same deposits and withdrawals would have reached if each had gone into one broad index fund (SPY or VOO, reader’s pick from a short fixed list), and that path’s money-weighted rate — computed by replaying the portfolio’s own dated cash flows against the benchmark’s dividend-adjusted closes. Two figures side by side, the method named, the Builder’s not-advice line beside them. NO verdict word — not \"underperformed\", \"beat\", or any colour-coding of the gap — and no figure at all where the portfolio’s own rate is already withheld (transfer out, unpriced holding), where the benchmark history’s basis is unadjusted (the rule StockBetaCard already follows, D170), or where a cash flow predates the benchmark history’s start (withheld with the reason, never guessed backwards). The parts exist and are tested: moneyFlows() already turns the trades into dated cash flows and moneyWeightedRate() already solves the rate (lib/data/trackedPortfolioViews.ts); the replay applies the same flows to /live-data/security-chart closes, whose first two rungs are dividend-adjusted and labelled per response (T-441, with T-470’s FMP rung behind Tiingo). Pure engine, injectable now, the costBasis.ts house pattern.",
+   "next_action": "Build the pure replay engine (lib/data/, tested, injectable now) on moneyFlows() + moneyWeightedRate() + one benchmark history request through the existing keyed ladder; refuse an unadjusted basis; the tile beside the T-453 return tile with the not-advice line; a methods-page entry (D163). IN THE SAME PR, per D245: add the figure’s advice-adjacency question to the counsel brief beside A15 (docs/assessments/counsel-brief-2026-10-26.md — \"does a side-by-side with an index make the tracker comparative advice?\"), the D237 pattern of building now with counsel reviewing the edge before launch.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 2",
+     "quote": "the value the same deposits and withdrawals would have reached if each had gone into one broad index fund … and that path’s money-weighted rate — computed by replaying the portfolio’s own dated cash flows against the benchmark’s dividend-adjusted closes"
+    },
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 2",
+     "quote": "No verdict word — not \"underperformed\", \"beat\", or any colour-coding of the gap"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-25",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built, on the owner’s D245 approval after two scout passes had cut it unasked: replayAgainstBenchmark (lib/data/benchmarkCompare.ts) applies the tracked portfolio’s own dated cash flows — the return tile’s moneyFlows — to one broad fund the reader picks (VOO/SPY/VTI, a short fixed list), each amount bought or sold at the fund’s dividend-adjusted close on or after its date, payouts reinvested, the path priced by the same moneyWeightedRate solver; BenchmarkCompareCard shows the two figures beside the return tile with the method stated and the calculators notice, no verdict word and no colour on the gap (a wording test scans both files), rendering only when the portfolio’s own return shows a figure. Withheld with its reason: an undated flow, history starting after the first deposit (never guessed backwards), closes without the payouts (T-441’s basis labels), a withdrawal larger than the path would have held. Per the D237 pattern the advice-adjacency question joined the counsel brief as A16 beside A15 (whose stale “none is built” intro was corrected), and the methods page states the replay’s rules (D163, same PR). 14 tests, hand-computed cases.",
+    "evidence": [
+     "frontend/src/lib/data/benchmarkCompare.ts",
+     "frontend/src/components/portfolio/tracked/BenchmarkCompareCard.tsx",
+     "frontend/src/lib/data/__tests__/benchmarkCompare.test.ts",
+     "docs/assessments/counsel-brief-2026-10-26.md (A16)"
+    ]
+   }
+  },
+  {
+   "id": "T-474",
+   "title": "Settings → Security activity: show an account its own audit-log rows (dark until launch)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-25",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-25, D245)",
+    "why": "Proposal 3 of docs/proposals/2026-11-25-proposals.md, proposed P2 (Importance medium, Efficiency high, Practicality very good); the owner approved it (D245: \"Let’s apply all 5\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "security",
+   "effort": "small",
+   "related_ids": [
+    "D245",
+    "T-185",
+    "D235",
+    "D233",
+    "T-452",
+    "T-193"
+   ],
+   "summary": "A Settings card beside the Two-step sign-in panel listing the signed-in account’s recent security events from the D235 audit log — sign-ins and refused sign-ins, password resets, two-factor changes, recovery-code use, module grants, data exports — newest first, in the plain words AUDIT_EVENTS already carries (\"Signed in\", \"Two-step sign-in turned on\"). The data is written and nothing reads it back to the person it is about: lib/server/auditLog.ts exports only recordAudit() — thirteen call sites write, zero surfaces read — while the schema was built for exactly this query (audit_log_user_idx on user_id, at). It is the user-facing half of the D233 protection: two-factor stops a break-in; seeing a refused sign-in is how an account holder notices one being attempted. No new personal data and no policy change: the rows already belong to the account (T-452 exports them), no IP or browser string exists to show (D235’s deliberate line). Built dark like its neighbours: renders nothing without a real session (getSessionUserId, never the shared local user — the D233 rule), and a database without migration 0013 reads \"not recording yet\", never an error. T-193 (signed audit export, enterprise) is a different thing and stays parked untouched.",
+   "next_action": "Add GET /api/user/security-activity (session-only via getSessionUserId, newest N rows off the existing index), the Settings card rendering AUDIT_EVENTS display strings, and tests on the D233 pattern (session-only answers 401 in local mode, missing-table behaviour reads as not-recording-yet). No migration, no new host. Build order per D245: third of the small assembly items.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 3",
+     "quote": "lib/server/auditLog.ts exports only recordAudit() — thirteen call sites write, zero surfaces read"
+    },
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 3",
+     "quote": "renders nothing without a real session (getSessionUserId, never the shared local user — the D233 rule), and a database without migration 0013 reads \"not recording yet\", never an error"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-25",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built: /api/user/security-activity (GET, session-only through getSessionUserId — never the shared local user, the D233 rule; the account’s newest SECURITY_ACTIVITY_MAX_ROWS rows, display-only, the query migration 0013’s audit_log_user_idx was built for) + SecurityActivityPanel on Settings beside the two-step card, rendering AUDIT_EVENTS’ plain words with detail and the owner-command marker. Dark without a session; a database without 0013 answers ok with recording:false and the card says “not recording yet”, never an error; an event outside today’s vocabulary shows its id rather than vanishing; no IP or browser string exists to show (D235’s line). securityActivity.test.ts drives the route against a mocked database (401, rows, missing-table, no-database) and pins the wiring: session-only source, newest-first bound, display-only, the mount, the dark gate.",
+    "evidence": [
+     "frontend/src/app/api/user/security-activity/route.ts",
+     "frontend/src/components/settings/SecurityActivityPanel.tsx",
+     "frontend/src/lib/auth/__tests__/securityActivity.test.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-475",
+   "title": "Daily Brief: ground \"Worth watching\" in the dates the app already knows — the T-468 calendars and watchlist earnings, publishers named",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-25",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-25, D245)",
+    "why": "Proposal 4 of docs/proposals/2026-11-25-proposals.md, proposed P2 (Importance medium, Efficiency very high, Practicality very good); the owner approved it (D245: \"Let’s apply all 5\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "small",
+   "related_ids": [
+    "D245",
+    "T-468",
+    "D211",
+    "T-458",
+    "D136"
+   ],
+   "summary": "When the Brief’s prompt is assembled, append the same facts T-468’s \"Coming up\" strip shows — the next Fed decision, the next CPI/jobs/GDP/PCE release, and the user’s watchlist/held stocks reporting within 14 days — as given context with their publishers named (\"per the BLS schedule\"; earnings dated \"expected, per <source>\", T-458’s labelling), gated by the entitlement store exactly as the strip is. The Brief asks for exactly this and cannot reach it: its task says \"Worth watching — 2-3 upcoming considerations\" (brief/page.tsx), but it runs research-analyst — the crypto toolset — which has no get_economic_calendar (macro toolset) and no earnings tool, while briefing a cross-module universe; today the section is whatever the agent’s web search surfaces, for users whose page one screen away shows the real dates. The assembly is already pure and shipped (lib/data/thisWeek.ts, tested), the Brief page already waits on a tracked query before generating, and known dates stated as context cannot be mis-tooled — the 2026-10-17 agent-evaluation lesson (D136) was to hand agents the figures they will quote, worked out, with their sources. D211’s citation condition (BLS/BEA named wherever their dates show) travels into the prompt text, so the Brief’s output inherits it.",
+   "next_action": "Assemble the dates from lib/data/thisWeek.ts into the Brief’s task string (client-side, the page’s established pattern beside its tracked-symbols query); keep the strip’s entitlement gating (earnings only with Equities on and watchlist/held stocks present) and the publisher names in the text; a test pins that the dates and publishers reach the task string and that the gating is respected. Build order per D245: first of the small assembly items.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 4",
+     "quote": "Its task says \"Worth watching — 2-3 upcoming considerations\" (brief/page.tsx:95), but it runs research-analyst — the crypto toolset (api/agents/research/route.ts:52) — which has no get_economic_calendar (macro toolset) and no earnings tool"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-25",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built: briefDatesContext (lib/data/thisWeek.ts) shapes the strip’s own facts — the next Fed decision, the next CPI/jobs/GDP/PCE release, the held and watched stocks’ expected reports — as given context for the Daily Brief’s task, each publisher named (D211) and earnings keeping T-458’s “expected” wording; the Brief page assembles them under the strip’s own entitlement gating (macro dates with Macro or Equities on; the earnings request fires only with Equities on and equities held or watched, the hook’s enabled-gate), appends the context to the task string, and the generate button waits for the earnings dates as it already waited for tracked holdings — with a length gate so a disabled query cannot pin it. Tests in thisWeek.test.ts: every label, date and publisher reaches the prompt; tentative wording; empty → nothing appended; wiring pins on the page’s gating and the task-string append.",
+    "evidence": [
+     "frontend/src/lib/data/thisWeek.ts (briefDatesContext)",
+     "frontend/src/app/(dashboard)/brief/page.tsx",
+     "frontend/src/lib/data/__tests__/thisWeek.test.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-476",
+   "title": "A get_stock_holders tool on the equities toolset — in-app only; T-457’s API/MCP half stays parked",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-11-25",
+    "by": "opportunity-scout FILE mode, owner-approved (recorded 2026-11-25, D245)",
+    "why": "Proposal 5 of docs/proposals/2026-11-25-proposals.md, proposed P2 (Importance medium, Efficiency very high, Practicality very good); the owner approved it (D245: \"Let’s apply all 5\"). Nothing was built by the approval."
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "small",
+   "related_ids": [
+    "D245",
+    "D210",
+    "T-457",
+    "T-471",
+    "D136"
+   ],
+   "summary": "A get_stock_holders tool on the equities toolset (Assistant, Equity Research, Diligence) reading /live-data/stock-holders — the share split, institutional totals, largest managers and the catalog funds holding the stock — returning, with the figures, everything the card shows beside them: the 13F period and 45-day-lag note, the as-filed double-counting note, builtOn, and the recorded unresolved reason when there is no entry. None of the equity-tagged tools in lib/agents/tools.ts touches the route today, so an agent asked an ownership question must web-search past data sitting in the app (the one-source-of-truth rule: tools read what the UI reads). The pattern is D210’s, three weeks old: fund-details and stablecoin-reserves landed as in-app tools while the API/MCP half parked on T-457 at the owner’s choice — this is the same move for the surface commissioned in D243/D244, and T-457’s parked half stays parked and untouched. The notes travel with the figures by design, because the measured failure mode of agent tools is handing over a number without what honest reporting needs (the 2026-10-17 evaluation, D136): the tool returns them as one payload and the tool test pins that. If T-472 lands, the quarter-over-quarter change flows through the same tool with no second build.",
+   "next_action": "Add the tool to the equities toolset in lib/agents/tools.ts reading /live-data/stock-holders, returning figures + period + lag and as-filed notes + builtOn + unresolvedReason as one payload; a test on the existing tool-test pattern pinning that the notes travel; no /api/v1 or MCP change (T-457 b stays parked). Build order per D245: second of the small assembly items.",
+   "sources": [
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 5",
+     "quote": "returning, with the figures, everything the card shows beside them: the 13F period and 45-day-lag note, the as-filed double-counting note, `builtOn`, and the recorded unresolved reason when there is no entry"
+    },
+    {
+     "file": "docs/proposals/2026-11-25-proposals.md",
+     "lines": "Proposal 5",
+     "quote": "In-app only: T-457’s parked half (the same data on `/api/v1` and the MCP server) stays parked and untouched, exactly as D210 handled the fund-details and reserves tools"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-11-25",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built: get_stock_holders on the equities toolset (Assistant included via “all”), reading the three routes the Who Holds It cards read — stock-holders, company-facts’ shareStructure, stock-universe’s shareChange — and returning the figures WITH their limits as one payload (stockHoldersFact): the 13F period and 45-day-lag note, the as-filed double-counting note, the multi-class and D170 split-signal withholdings applied to the percent exactly as the card applies them, the fund list’s derived scope note, builtOn, and the recorded unresolved reason in the page’s own plain words when there is no entry. The Assistant’s prompt names the tool. In-app only: T-457’s /api/v1 and MCP half stays parked, the D210 pattern. stockHoldersTool.test.ts drives it against stubbed routes: toolset membership, every note beside its figure, the split and multi-class withholdings, unresolved and degraded paths, input refusal.",
+    "evidence": [
+     "frontend/src/lib/agents/tools.ts (stockHoldersFact)",
+     "frontend/src/lib/agents/__tests__/stockHoldersTool.test.ts"
     ]
    }
   }
@@ -43512,6 +44068,38 @@
     "evidence": [
      "docs/decisions/2026-11-21-owner-decisions.md"
     ]
+   },
+   {
+    "on": "2026-11-24",
+    "what": "D242 (opportunity-scout FILE mode): filed the five approved proposals of docs/proposals/2026-11-22-proposals.md as T-466..T-470, all status open, each carrying an opened block naming its proposal and D242. The owner marked every proposal \"Approve (Recommended)\"; nothing was rejected (rejected-proposals.md untouched) and nothing deferred (nothing carries forward). Counts recomputed: open 7 -> 12, outstanding/total 405 -> 410."
+   },
+   {
+    "on": "2026-11-24",
+    "what": "T-468, T-469 and T-470 built and closed the same day D242 filed them (the “Coming up” strip on Headlines; the DeFi protocol card with its real-feed fixture, five coins mapped and SNX deliberately out; the FMP dividend-adjusted rung behind Tiingo, closing D21’s one named no-fallback surface). Open 12 -> 9. T-466 (launch rehearsal) and T-467 (peg history, gated on the owner’s fixture read) remain open."
+   },
+   {
+    "on": "2026-11-24",
+    "what": "T-467 built and closed: stablecoin peg history on the Reserve Monitor and the coin pages. The opened block’s “cloud cannot reach the host” gate was measured false for this environment — stablecoins.llama.fi answers through the proxy — so the T-455 one-real-response rule was met here (dated 95-row fixture in the repo) and no owner-machine step was needed. Open 9 -> 8; T-466 (launch rehearsal) is the pass’s last open item."
+   },
+   {
+    "on": "2026-11-24",
+    "what": "T-466 built and RUN: the launch rehearsal’s first real run passed 18 of 18 from a cloud container with its own Postgres — the whole D232–D235 built-dark stack plus the D174 site lock, run together for the first time — and established that the launch flip needs AUTH_TRUST_HOST=true beyond D232’s three variables on any non-Vercel host. With it the whole 2026-11-22 proposal pass (T-466..T-470) is built and closed in two days. Open 8 -> 7; every open item again waits on the owner, counsel or launch."
+   },
+   {
+    "on": "2026-11-24",
+    "what": "T-471 opened and closed in one pass: the owner asked for stock-page ownership sections in their own words (D243) and the build landed same day — npm run holders:build resolved all 79 catalog stocks to CUSIPs from the filings themselves and aggregated the Q2 2026 13F set’s 3.83M rows; two cards now sit on every stock page. The same build found and fixed the EDGAR browse count regression that had silently broken every N-PORT listing surface. Closed 283 -> 284; open stays 7."
+   },
+   {
+    "on": "2026-11-24",
+    "what": "T-471 widened on the owner’s confirmation ask (D244): the ownership build now covers every NYSE & Nasdaq common stock the app’s search lists — 4,269 of 5,704 resolved, with the 13F filers’ own issuer names joining the fund families as identity evidence, stale sibling identifiers losing to the fund-held line, and duplicate claims refusing (Blue Owl, measured). Counts unchanged: the widening amends T-471’s closure rather than opening a new item."
+   },
+   {
+    "on": "2026-11-25",
+    "what": "D245 (opportunity-scout FILE mode): filed the five approved proposals of docs/proposals/2026-11-25-proposals.md as T-472..T-476, all status open, each carrying an opened block naming its proposal and D245. The owner marked every proposal APPROVED (\"Let’s apply all 5\"); nothing was rejected (rejected-proposals.md untouched) and nothing deferred (nothing carries forward). T-473’s owner_role is \"either\": the decision it was proposed to obtain is D245 itself, and its build PR adds the advice-adjacency question to the counsel brief beside A15. Counts recomputed: open 7 -> 12, outstanding/total 411 -> 416."
+   },
+   {
+    "on": "2026-11-26",
+    "what": "D245 build pass complete: all five scout items built, tested and closed — T-475 (Brief grounded dates) and T-476 (get_stock_holders tool) and T-474 (Security activity card) and T-473 (tracked-vs-index replay, with counsel question A16 filed beside A15) on 2026-11-25, T-472 (the two-quarter 13F ownership change) on 2026-11-26. Open 12 -> 7, closed 284 -> 289; the seven left open are the counsel- and owner-gated set unchanged."
    }
   ]
  }
