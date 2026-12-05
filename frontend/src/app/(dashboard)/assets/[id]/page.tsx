@@ -47,6 +47,8 @@ import { useAsset } from '@/hooks/useAssets'
 import { AssetActions } from '@/components/markets/AssetActions'
 import { CoinStakingLine } from '@/components/assets/CoinStakingLine'
 import { CoinProtocolCard } from '@/components/assets/CoinProtocolCard'
+import { CoinOverviewChart } from '@/components/assets/CoinOverviewChart'
+import { CoinNewsPreview } from '@/components/assets/CoinNewsPreview'
 import { coingeckoIdFor } from '@/lib/api/live/coingeckoIds'
 import { ReserveComposition } from '@/components/analytics/ReserveComposition'
 import { PegHistoryPanel, ReserveProvenance, SupplyChangePanel, normalisePegMechanism } from '@/components/analytics/reserves'
@@ -610,6 +612,18 @@ function SupplyFacts({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>
     { label: 'Price change, 7 days', value: signedPct(asset.priceChange7d) ?? NA_LABEL },
     { label: 'Price change, 30 days', value: signedPct(asset.priceChange30d) ?? NA_LABEL },
     { label: 'From its all-time high', value: signedPct(asset.athChangePct, 1) ?? NA_LABEL, note: 'How far below its highest price it trades' },
+    // The extremes themselves, with the dates CoinGecko records for them (D248) —
+    // the row above says how far below the high; these say what and when it was.
+    ...(asset.athPrice != null ? [{
+      label: 'All-time high',
+      value: formatAssetPrice(asset.athPrice),
+      note: asset.athDate ? `Reached ${formatDate(asset.athDate, 'MMM dd, yyyy')}` : undefined,
+    }] : []),
+    ...(asset.atlPrice != null ? [{
+      label: 'All-time low',
+      value: formatAssetPrice(asset.atlPrice),
+      note: asset.atlDate ? `Reached ${formatDate(asset.atlDate, 'MMM dd, yyyy')}` : undefined,
+    }] : []),
   ]
   if (rows.every((r) => r.value === NA_LABEL || r.value === 'None listed')) return null
   return (
@@ -630,11 +644,24 @@ function SupplyFacts({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>
   )
 }
 
-function OverviewTab({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>['data']> }) {
+function OverviewTab({ asset, onOpenNews }: {
+  asset: NonNullable<ReturnType<typeof useAsset>['data']>
+  onOpenNews?: () => void
+}) {
   const { latestMarketData: md } = asset
 
   return (
     <div className="space-y-6">
+      {/* The compact price chart (D248) — the Overview had no picture of the
+          price; the full chart with indicators stays on the TA tab. */}
+      <CoinOverviewChart
+        assetId={asset.id}
+        symbol={asset.symbol}
+        price={asset.price ?? null}
+        high24h={md.high24h}
+        low24h={md.low24h}
+      />
+
       {/* Market metrics */}
       <div>
         <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-3">Market Metrics</h3>
@@ -642,6 +669,9 @@ function OverviewTab({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>
           <MetricCard
             title="Market Cap"
             value={formatOrNA(md.marketCap, formatCompact)}
+            // CoinGecko's own ordinal over every listed coin (D248) — the same
+            // figure the Coins list has ordered by since T-423.
+            subtitle={asset.marketCapRank != null ? `#${asset.marketCapRank} by market cap` : undefined}
             icon={<Activity size={14} />}
             accentColor="#3b82f6"
           />
@@ -704,6 +734,9 @@ function OverviewTab({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>
         </div>
       )}
 
+      {/* Three headlines from the coin's own feed (D248) — same query the News
+          tab makes, so the two surfaces share one request. */}
+      <CoinNewsPreview assetId={asset.id} onOpenNews={onOpenNews} />
     </div>
   )
 }
@@ -1222,7 +1255,7 @@ function AssetDetailPageInner() {
       <div role="tabpanel">
         {activeTab === 'overview' && (
           <ErrorBoundary>
-            <OverviewTab asset={asset} />
+            <OverviewTab asset={asset} onOpenNews={() => setActiveTab('news')} />
           </ErrorBoundary>
         )}
         {activeTab === 'news' && (

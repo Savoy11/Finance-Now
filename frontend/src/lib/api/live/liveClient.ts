@@ -27,6 +27,14 @@ export interface LiveQuote {
   totalSupply?: number | null
   maxSupply?: number | null
   marketCapRank?: number | null
+  /** The day's traded range (D248). */
+  high24h?: number | null
+  low24h?: number | null
+  /** All-time extremes with the dates CoinGecko records for them (D248). */
+  athPrice?: number | null
+  athDate?: string | null
+  atlPrice?: number | null
+  atlDate?: string | null
 }
 
 export interface LiveMarketsResult {

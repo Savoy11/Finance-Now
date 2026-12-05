@@ -36,6 +36,11 @@ export interface Asset {
   priceChange30d?: number | null
   /** Negative: percent below the all-time high. */
   athChangePct?: number | null
+  /** All-time extremes with the dates CoinGecko records for them (D248). */
+  athPrice?: number | null
+  athDate?: string | null
+  atlPrice?: number | null
+  atlDate?: string | null
   circulatingSupply?: number | null
   totalSupply?: number | null
   maxSupply?: number | null
