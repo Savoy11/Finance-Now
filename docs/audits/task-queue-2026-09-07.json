@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 423,
-  "outstanding": 418,
+  "total_verified": 424,
+  "outstanding": 419,
   "by_status": {
-   "closed": 291,
+   "closed": 292,
    "parked": 120,
    "open": 7,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 121,
+   "remote-dev": 122,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 291,
+  "closed_by_annotation": 292,
   "counts_recomputed_on": "2026-12-05",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 418
+  "total": 419
  },
  "blocking_decisions": [
   {
@@ -18019,6 +18019,57 @@
      "frontend/src/components/markets/SecurityPerformanceCard.tsx",
      "frontend/src/components/markets/MacroPerformanceCards.tsx",
      "frontend/src/lib/data/__tests__/assetPerformanceWiring.test.ts",
+     "frontend/src/lib/legal/dataMethods.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-479",
+   "title": "Fill out the two overview pages — compact chart, day range, all-time extremes, market-cap rank and a news preview on the crypto Overview tab; category peers and the category's fee range on the fund page (owner request, D248)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-05",
+    "by": "owner request, 2026-12-05 (recorded verbatim in D248)",
+    "why": "Owner: \"Once your finished with this I want you to look at the overview page for funds and the overview page for crypto to determine if there is any additional information that can be added to fill the page out.\" The seven additions proposed were approved with \"Merge when green, then build all of it.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D248",
+    "D247",
+    "T-478",
+    "D103",
+    "T-434",
+    "D163"
+   ],
+   "summary": "Crypto Overview tab, five: a compact price chart (the tab had NO chart — only the TA tab did) through the shared useCryptoChartSeries, every coin, area-only with no indicators, carrying ClosingPricesNotice and the Coin Metrics credit so the closes guards bind it (CoinOverviewChart); a 24-hour range bar under it; the all-time high AND low with CoinGecko's dates as Supply & Price History rows; CoinGecko's market-cap rank as the Market Cap card's subtitle; and a three-headline news preview sharing the News tab's exact query key so both surfaces cost ONE request (CoinNewsPreview). The six new quote fields are more fields of the same /coins/markets call — no new request, no new source, no terms work; the CoinMarketCap fallback does not carry them, so on it they are honestly absent. Fund page, two: 'Other funds in this category' in the sidebar, ALPHABETICAL BY TICKER, never ordered by fee, size or return (the RP-3 / item-4 no-ranking line), linking the category's Registry view; and the category's fee range as a FACT — cheapest and dearest expense ratio with the count, no percentile, no verdict, 'The catalog is a selection, not the whole market' on the card, and a one-fund category gets no range (lib/data/fundPeers.ts, pure). The methods page's Fund costs entry states the range's arithmetic (D163).",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-05-owner-decisions.md",
+     "lines": "D248",
+     "quote": "look at the overview page for funds and the overview page for crypto to determine if there is any additional information that can be added to fill the page out"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-05",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and gated the day it was approved. fundPeers.test.ts drives the pure rules (alphabetical order pinned against a fee-ordered rewrite, self and other categories excluded, case-insensitive symbol, fee range min/max/count, null under two funds, min ≤ max over every real category); overviewAdditions.test.ts pins the wiring (the chart mounted first with the day range, the news preview sharing the News tab's query key, the rank subtitle, the ATH/ATL rows, the route and overlay carrying the six fields, the fund-page mount, the /funds?cat= link, the selection-not-market line, and that the card never re-sorts). closesReaders/closesCredits hold the new chart reader to the closes rules and the Coin Metrics credit without new registrations — it contains none of the literals they gate on and satisfies the useCryptoChartSeries caller contract.",
+    "evidence": [
+     "frontend/src/components/assets/CoinOverviewChart.tsx",
+     "frontend/src/components/assets/CoinNewsPreview.tsx",
+     "frontend/src/app/(dashboard)/assets/[id]/page.tsx",
+     "frontend/src/app/live-data/markets/route.ts",
+     "frontend/src/lib/api/live/overlay.ts",
+     "frontend/src/lib/data/fundPeers.ts",
+     "frontend/src/components/markets/FundCategoryPeers.tsx",
+     "frontend/src/lib/data/__tests__/fundPeers.test.ts",
+     "frontend/src/lib/data/__tests__/overviewAdditions.test.ts",
      "frontend/src/lib/legal/dataMethods.ts"
     ]
    }
@@ -44206,6 +44257,10 @@
    {
     "on": "2026-12-05",
     "what": "Owner-request pass: T-477 (Stock Registry unified on the SEC's full list, D246) and T-478 (historic performance on every asset's page, D247) filed and closed the day they were asked; the quarterly holders:build re-ran (fund N-PORTs refreshed; the SEC has not yet published the Sep–Nov 13F set, so the Q3 roll waits on it). Closed 289 -> 291; the seven open items are the counsel- and owner-gated set, unchanged."
+   },
+   {
+    "on": "2026-12-05",
+    "what": "Owner-request pass: T-479 (the seven overview-page additions, D248) filed and closed the day it was approved — five on the crypto Overview tab (compact chart, day range, all-time extremes with dates, market-cap rank, news preview sharing the News tab's request) and two on the fund page (alphabetical category peers, the category's fee range as a fact). Closed 291 -> 292; the seven open items are the counsel- and owner-gated set, unchanged."
    }
   ]
  }
