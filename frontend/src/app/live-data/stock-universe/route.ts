@@ -7,6 +7,7 @@ import type { SharesFact } from '@/lib/data/stockShares'
 import { EXTERNAL_FETCH_TIMEOUT_MS } from '@/lib/server/fetchBudget'
 import { fetchSecListings } from '@/lib/server/secListings'
 import { LISTED_EXCHANGES, rankSearch, type LeftOutReason, type SecListing } from '@/lib/data/secListings'
+import { industryForCik, sectorForCik, STOCK_SECTORS_BUILT_ON } from '@/lib/data/stockSectors'
 
 // The equities universe for the Stock Registry.
 //   GET /live-data/stock-universe            → full universe (daily-refreshed)
@@ -22,8 +23,9 @@ import { LISTED_EXCHANGES, rankSearch, type LeftOutReason, type SecListing } fro
 //
 // P/E and dividend yield come from each company's SEC annual report on every path
 // (D167, lib/data/stockPerShare.ts): never the catalog's hand-typed figures, and
-// never FMP's dividend. `?symbols=A,B` returns those catalog stocks only, for
-// pages that need a few (portfolio income, Compare).
+// never FMP's dividend. `?symbols=A,B` returns those stocks — curated names from
+// the catalog, any other NYSE/Nasdaq listing from the SEC's list (D246) — for
+// pages that need a few (portfolio income, Compare, peers).
 //
 // NO PRICE AND NOTHING WORKED OUT FROM ONE (D170, 2026-10-25). The route used to serve a
 // reference price, a market cap and a beta per stock (the catalog's, typed 2026-07-07, or
@@ -33,11 +35,14 @@ import { LISTED_EXCHANGES, rankSearch, type LeftOutReason, type SecListing } fro
 // yield and market cap against a LIVE quote (stockFigures, marketCapUsd), and shows a dash
 // without one. Beta is worked out on the stock's own page from a year of prices.
 //
-// THE WIDER LIST (T-450, D205). `?list=sec` serves every NYSE and Nasdaq common stock in the
-// SEC's ticker-and-exchange file, keyless, with the same SEC figures: the curated catalog's
-// names keep their sector and description, every other stock has sector 'other'. The same file
-// lets search (`?q=`) and a single lookup (`?symbol=`) find a stock outside the 79 with no FMP
-// key. Which listings count is in lib/data/secListings.ts.
+// THE WIDER LIST (T-450, D205) — the Stock Registry itself since D246 (2026-12-05). `?list=sec`
+// serves every NYSE and Nasdaq common stock in the SEC's ticker-and-exchange file, keyless,
+// with the same SEC figures. The curated catalog's names keep their hand-assigned sector and
+// description; every other stock's sector comes from the industry code on its own SEC
+// registrant record, read offline in bulk by `npm run sectors:build` (lib/data/stockSectors.ts)
+// and grouped by lib/data/sicSectors.ts, with the SEC's own code title as its industry. The
+// same file lets search (`?q=`), a batch (`?symbols=`) and a single lookup (`?symbol=`) find a
+// stock outside the 79 with no FMP key. Which listings count is in lib/data/secListings.ts.
 
 export const dynamic = 'force-dynamic'
 
@@ -82,6 +87,8 @@ export interface StockUniverseResponse {
   leftOut?: Record<LeftOutReason, number>
   /** The wider list only: the exchanges it keeps. */
   listedOn?: readonly string[]
+  /** The wider list only: the day `npm run sectors:build` last read each company's industry code. */
+  sectorsBuiltOn?: string
   updatedAt: string
   error?: string
 }
@@ -148,12 +155,20 @@ function catalogUniverse(): UniverseEntry[] {
   return EQUITY_CATALOG.map((e) => curatedEntry(e.symbol)!)
 }
 
-/** A wider-list entry: the catalog's facts where it has the stock, the SEC's name otherwise. */
+/**
+ * A wider-list entry: the catalog's facts where it has the stock; otherwise the SEC's name
+ * with the sector grouped from the company's own SEC industry code (D246) and the code's SEC
+ * title as the industry. A record with no code reads 'other', stated as such on the page.
+ */
 function secEntry(l: SecListing): UniverseEntry {
   const curated = curatedEntry(l.symbol)
   return curated
     ? { ...curated, exchange: l.exchange, shareClasses: l.shareClasses }
-    : { symbol: l.symbol, name: l.name, sector: 'other', industry: '—', ...NO_PER_SHARE, exchange: l.exchange, shareClasses: l.shareClasses }
+    : {
+        symbol: l.symbol, name: l.name,
+        sector: sectorForCik(l.cik), industry: industryForCik(l.cik) ?? '—',
+        ...NO_PER_SHARE, exchange: l.exchange, shareClasses: l.shareClasses,
+      }
 }
 
 /**
@@ -254,11 +269,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: true, configured: !!key, source, count: entries.length, entries, secReached: reached, updatedAt: new Date().toISOString() } satisfies StockUniverseResponse)
   }
 
-  // A few catalog stocks (portfolio income, Compare): their catalog facts and SEC figures.
+  // A few named stocks (portfolio income, Compare, peers): catalog facts for curated names, and
+  // since D246 any other NYSE/Nasdaq listing resolves through the SEC's list — so a portfolio
+  // holding outside the 79 gets its SEC figures too. A symbol neither knows is left out, as before.
   const symbolsParam = req.nextUrl.searchParams.get('symbols')
   if (symbolsParam && !symbolParam) {
     const wanted = [...new Set(symbolsParam.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean))].slice(0, 100)
     const entries = wanted.map((s) => curatedEntry(s)).filter((e): e is UniverseEntry => !!e)
+    if (entries.length < wanted.length) {
+      const have = new Set(entries.map((e) => e.symbol))
+      const sec = await fetchSecListings()
+      if (sec.reached) {
+        const bySymbol = new Map(sec.listings.map((l) => [l.symbol, l]))
+        for (const s of wanted) {
+          const listing = !have.has(s) && bySymbol.get(s)
+          if (listing) entries.push(secEntry(listing))
+        }
+      }
+    }
     const { reached } = await applyPerShare(entries)
     return NextResponse.json({ ok: true, configured: !!key, source: 'catalog', count: entries.length, entries, secReached: reached, updatedAt: new Date().toISOString() } satisfies StockUniverseResponse)
   }
@@ -317,7 +345,7 @@ export async function GET(req: NextRequest) {
     const { withEps, reached } = await applyPerShare(entries)
     return NextResponse.json({
       ok: true, configured: !!key, source: 'sec', count: entries.length, entries, peEnriched: withEps, secReached: reached,
-      leftOut: sec.leftOut, listedOn: LISTED_EXCHANGES, updatedAt: new Date().toISOString(),
+      leftOut: sec.leftOut, listedOn: LISTED_EXCHANGES, sectorsBuiltOn: STOCK_SECTORS_BUILT_ON, updatedAt: new Date().toISOString(),
     } satisfies StockUniverseResponse)
   }
 

@@ -227,14 +227,26 @@ describe('which listings count: NYSE and Nasdaq common stock (owner, D205)', () 
 
 describe('screening the wider list on the SEC figures', () => {
   const r = (symbol: string, over: Partial<WideRow> = {}): WideRow => ({
-    symbol, name: `${symbol} Corp`, exchange: 'NYSE', eps: null, dividendsPerShare: null, dividendState: 'unknown', shares: null, ...over,
+    symbol, name: `${symbol} Corp`, exchange: 'NYSE', sector: 'other', industry: '—',
+    eps: null, dividendsPerShare: null, dividendState: 'unknown', shares: null, ...over,
   })
   const rows: WideRow[] = [
-    r('AAA', { eps: 5, dividendsPerShare: 2, dividendState: 'paid', shares: { val: 2_000_000_000 } }),
-    r('BBB', { exchange: 'Nasdaq', eps: -1, dividendState: 'none', shares: { val: 50_000_000 } }),
-    r('CCC', { eps: 1.5, dividendState: 'unknown', shares: { val: 300_000_000 } }),
+    r('AAA', { sector: 'technology', industry: 'Electronic Computers', eps: 5, dividendsPerShare: 2, dividendState: 'paid', shares: { val: 2_000_000_000 } }),
+    r('BBB', { sector: 'healthcare', industry: 'Pharmaceutical Preparations', exchange: 'Nasdaq', eps: -1, dividendState: 'none', shares: { val: 50_000_000 } }),
+    r('CCC', { sector: 'healthcare', industry: 'Biological Products', eps: 1.5, dividendState: 'unknown', shares: { val: 300_000_000 } }),
     r('DDD', { exchange: 'Nasdaq', name: 'Ford-ish Motors' }),
   ]
+
+  it('filters on the sector group, from each company’s SEC industry code (D246)', () => {
+    expect(filterWide(rows, { ...NO_WIDE_FILTERS, sector: 'healthcare' }).map((x) => x.symbol)).toEqual(['BBB', 'CCC'])
+    expect(filterWide(rows, { ...NO_WIDE_FILTERS, sector: 'other' }).map((x) => x.symbol)).toEqual(['DDD'])
+    expect(filterWide(rows, { ...NO_WIDE_FILTERS, sector: 'all' })).toHaveLength(rows.length)
+  })
+
+  it('sorts by sector group then industry (Biological before Pharmaceutical inside healthcare)', () => {
+    expect(sortWide(rows, 'sector', true).map((x) => x.symbol)).toEqual(['CCC', 'BBB', 'DDD', 'AAA'])
+    expect(sortWide(rows, 'sector', false).map((x) => x.symbol)).toEqual(['AAA', 'DDD', 'BBB', 'CCC'])
+  })
 
   it('filters on exchange, earnings, dividends and share count', () => {
     expect(filterWide(rows, { ...NO_WIDE_FILTERS, exchange: 'Nasdaq' }).map((x) => x.symbol)).toEqual(['BBB', 'DDD'])
