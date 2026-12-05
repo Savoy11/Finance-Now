@@ -123,7 +123,6 @@ describe('no page shows the catalog’s hand-typed P/E or yield (D167)', () => {
       'src/lib/data/equityCatalog.ts': 'defines the fields, kept as a record',
       'src/lib/data/stockPerShare.ts': 'names the rule',
       'src/app/live-data/stock-universe/route.ts': 'reads dividendYieldPct === null only to mark non-payers; serves no figure under these names since D170',
-      'src/app/(dashboard)/equities/EquitiesClient.tsx': 'filters and sorts on stockFigures’ values against live quotes (D170)',
       'src/app/live-data/stock-outliers/route.ts': 'screens on stockFigures’ values against live quotes (D170)',
       'src/lib/agents/tools.ts': 'returns stockFigures’ values under these names; reads dividendYieldPct === null only to mark non-payers',
       'src/app/(dashboard)/compare/page.tsx': 'works stockFigures out against the latest close (D170)',
