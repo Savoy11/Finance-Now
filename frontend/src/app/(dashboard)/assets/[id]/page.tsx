@@ -60,6 +60,7 @@ import { shareOfMaxCirculating, signedPct } from '@/lib/data/coinSupply'
 import { getPegDeviationColorClass } from '@/lib/utils/pegFormat'
 import { ASSET_TYPE_LABELS, BLOCKCHAIN_LABELS, LIVE_DATA } from '@/lib/constants'
 import { PumpReportTab } from '@/components/pump-report/PumpReportTab'
+import { CoinPerformanceCard } from '@/components/assets/CoinPerformanceCard'
 import { LiveUnavailable } from '@/components/ui/LiveUnavailable'
 import { useQuery } from '@tanstack/react-query'
 import { NEWS_CATEGORIES } from '@/lib/data/newsCategories'
@@ -675,6 +676,10 @@ function OverviewTab({ asset }: { asset: NonNullable<ReturnType<typeof useAsset>
           )}
         </div>
       </div>
+
+      {/* Historic performance (D247) — worked out from closing prices, where the
+          7/30-day rows below are CoinGecko's own figures. */}
+      <CoinPerformanceCard assetId={asset.id} />
 
       <SupplyFacts asset={asset} />
 

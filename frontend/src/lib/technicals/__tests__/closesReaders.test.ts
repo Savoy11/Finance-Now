@@ -32,6 +32,7 @@ const rel = (file: string) => relative(SRC, file).split(sep).join('/')
 
 const READERS: Record<string, string> = {
   'lib/technicals/sweep.ts': 'defines SWEEP_WANTS; the Coins screener computes RSI, averages and volatility from closes',
+  'components/assets/CoinPerformanceCard.tsx': 'the coin page’s Performance card (D247) computes window returns from closes alone',
   'components/assets/CycleContext.tsx': 'Pi Cycle compares two moving averages of the close',
   'hooks/useCryptoChartSeries.ts': 'asks for closes only where candles are missing or 4-day, and returns closeOnly so the chart offers only the closes-only indicators',
   'app/(dashboard)/scanner/page.tsx': "runs detectSetups and computeSignalSummary with 'close'",

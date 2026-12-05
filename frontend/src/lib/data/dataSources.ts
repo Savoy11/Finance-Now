@@ -370,7 +370,7 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'Both rungs are keyed. Without one the route returns source:"none" and the TA, backtest and candlestick surfaces show their no-live-source state rather than synthetic candles.',
   },
   {
-    id: 'security-returns', surface: 'Trailing returns (1M/3M/YTD/1Y)', module: 'equities',
+    id: 'security-returns', surface: 'Trailing returns (1M to 5Y)', module: 'equities',
     route: '/live-data/security-returns', status: 'key-gated', providers: [TIINGO, FMP],
     notes: 'One request per symbol now (the batched source was withdrawn), so the route serves up to 60 named symbols and REFUSES whole-universe requests rather than silently truncating. Screening and sorting funds by trailing return is off as a result; the Returns columns are still live for the visible page. FMP backs Tiingo up per symbol since T-470 (D242), on the dividend-adjusted reader so the basis matches — fallback traffic only (free tier: 250 calls a day), and on free FMP keys it serves stocks while most funds answered 402 (measured 2026-09-18), so funds largely still rest on Tiingo.',
   },

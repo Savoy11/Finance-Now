@@ -25,3 +25,4 @@ user-export-*/
 # Downloaded SEC Form 13F data-set cache (npm run holders:build, T-471) — ~500MB extracted
 fn-13f-cache/
 fn-submissions-cache/
+fn-13f-cache-prior/
