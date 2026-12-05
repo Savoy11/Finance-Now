@@ -6,6 +6,7 @@ import { clsx } from 'clsx'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { PriceChartCard } from '@/components/markets/PriceChartCard'
 import { FxHistoryCard, useFxReferencePairs } from '@/components/markets/FxHistoryCard'
+import { ChartPerformanceCard, FxPerformanceCard } from '@/components/markets/MacroPerformanceCards'
 import { SourceLine } from '@/components/ui/SourceLine'
 import { AssetActions } from '@/components/markets/AssetActions'
 import { InstrumentNewsCard } from '@/components/markets/InstrumentNewsCard'
@@ -107,6 +108,12 @@ export function CurrencyDetailClient({ slug }: { slug: string }) {
           {/* The keyed ladder has sent no pair's history on any audit since
               2026-09-09; the ECB's is official, daily and free (D203). */}
           {ecbPair ? <FxHistoryCard pair={ecbPair} /> : <PriceChartCard symbol={entry.symbol} valueFormat="plain" />}
+
+          {/* Historic performance over standard windows (D247): ECB pairs from
+              the Bank's daily rates; the Dollar Index rides the keyed ladder. */}
+          <div className="mt-4">
+            {ecbPair ? <FxPerformanceCard pair={ecbPair} /> : <ChartPerformanceCard symbol={entry.symbol} />}
+          </div>
         </div>
 
         <div className="space-y-4">
