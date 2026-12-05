@@ -73,8 +73,9 @@ function literalKeys(objectText: string): { keys: string[]; spreads: string[] } 
 }
 
 const SCREENERS = [
-  { name: 'stocks', file: 'app/(dashboard)/equities/EquitiesClient.tsx' },
-  { name: 'stocks, the wider SEC list', file: 'app/(dashboard)/equities/SecWideList.tsx' },
+  // The Stock Registry is the SEC-list screener alone since D246 (2026-12-05);
+  // the curated list's screener, where the T-282 drift was found, retired with it.
+  { name: 'stocks', file: 'app/(dashboard)/equities/SecWideList.tsx' },
   { name: 'funds', file: 'app/(dashboard)/funds/FundsClient.tsx' },
   { name: 'coins', file: 'app/(dashboard)/assets/AssetRegistryClient.tsx' },
 ]
@@ -107,16 +108,18 @@ describe('screener links: every written filter is read back', () => {
     expect(apply).toContain('p[`r_${k}`]')
   })
 
-  it('the check fails on the stock screener as it was before the fix', () => {
-    // The pre-fix apply() restored ten of the fifteen keys. Rebuild that by removing
-    // the lines the fix added, and the check must name exactly those. (betaMin was one of
-    // the five; the beta filter itself left the screener on 2026-10-25, D170.)
-    const fixed = read('app/(dashboard)/equities/EquitiesClient.tsx')
+  it('the check catches an unread key (the T-282 drift, rebuilt on today’s screener)', () => {
+    // The original drift: W3-5 wrote five keys into the link that apply() never
+    // read back, so a shared link silently showed the unfiltered list. That
+    // screener retired with D246; rebuild the same failure on the current one by
+    // removing reads the way the drift left them out, and the check must name
+    // exactly those keys — proof it is not passing vacuously.
+    const fixed = read('app/(dashboard)/equities/SecWideList.tsx')
     const before = fixed
       .split('\n')
-      .filter((l) => !/if \(p\.(yieldMax|priceMin|priceMax|payers)\b/.test(l))
+      .filter((l) => !/if \(p\.(wsector|wpayers|wearn)\b/.test(l))
       .join('\n')
     expect(before).not.toBe(fixed)
-    expect(unreadKeys(before).sort()).toEqual(['payers', 'priceMax', 'priceMin', 'yieldMax'].sort())
+    expect(unreadKeys(before).sort()).toEqual(['wearn', 'wpayers', 'wsector'].sort())
   })
 })

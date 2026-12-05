@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { clsx } from 'clsx'
@@ -11,18 +11,32 @@ import type { StockUniverseResponse } from '@/app/live-data/stock-universe/route
 // Moved here from the equity TA page on 2026-10-26 so the (hidden) equity backtests can take
 // any ticker too (T-020, D172). One copy, so the two cannot drift apart.
 //
-// Combobox over the Stock Registry universe (all active common stocks when an
-// FMP key is configured, curated catalog otherwise) plus the ETF catalog —
-// with free-text passthrough, because the OHLCV chain (Tiingo → FMP) charts
-// far more than the suggestion list: any US-listed stock, ETF, ADR, mutual
-// fund (daily NAV), or international listing with an exchange suffix
-// (7203.T, BMW.DE). An unknown ticker simply tries; no data shows the
-// honest "no OHLCV source" notice rather than being blocked up front.
+// Combobox over the full market list (D246): the curated catalog and the ETF
+// catalog answer instantly, and the server's ranked search over every NYSE and
+// Nasdaq stock the SEC names (stock-universe?q= — FMP's full list with a paid
+// key) fills in the rest, debounced. Free-text passthrough stays, because the
+// OHLCV chain (Tiingo → FMP) charts more than any suggestion list: ADRs,
+// mutual funds (daily NAV), international listings with an exchange suffix
+// (7203.T, BMW.DE). An unknown ticker simply tries; no data shows the honest
+// "no OHLCV source" notice rather than being blocked up front.
 
 interface SymbolOption {
   symbol: string
   name: string
   kind: 'stock' | 'etf' | 'mutual'
+}
+
+// A local copy, like Compare's and the news page's: importing the portfolio
+// search's hook would make this module "reach" /live-data/coin-search in the
+// credit guard's import walk, demanding a CoinGecko credit on pages that never
+// fetch CoinGecko data.
+function useDebounced(value: string, ms: number): string {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(t)
+  }, [value, ms])
+  return debounced
 }
 
 export function SymbolSearch({ symbol, onSelect, directVerb = 'Chart' }: {
@@ -35,31 +49,43 @@ export function SymbolSearch({ symbol, onSelect, directVerb = 'Chart' }: {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
 
-  const { data: universe } = useQuery<StockUniverseResponse>({
-    queryKey: ['stock-universe'],
-    queryFn: () => fetch('/live-data/stock-universe').then((r) => r.json()),
-    staleTime: 1000 * 60 * 60, // server caches daily; don't refetch while typing
-    enabled: open,
+  // The ranked server search over the whole list; a failure degrades the picker
+  // to the catalogs rather than erroring it.
+  const debounced = useDebounced(query.trim(), 350)
+  const { data: remote } = useQuery<StockUniverseResponse>({
+    queryKey: ['stock-universe', 'search', debounced],
+    queryFn: () => fetch(`/live-data/stock-universe?q=${encodeURIComponent(debounced)}`).then((r) => r.json()),
+    enabled: open && debounced.length >= 1,
+    staleTime: 5 * 60_000,
+    retry: false,
   })
 
-  const options = useMemo<SymbolOption[]>(() => {
-    const stocks: SymbolOption[] = (universe?.entries ?? EQUITY_CATALOG.map((e) => ({ symbol: e.symbol, name: e.name })))
-      .map((e) => ({ symbol: e.symbol, name: e.name, kind: 'stock' as const }))
-    const funds: SymbolOption[] = FUND_CATALOG.map((f) => ({
+  const localOptions = useMemo<SymbolOption[]>(() => [
+    ...EQUITY_CATALOG.map((e) => ({ symbol: e.symbol, name: e.name, kind: 'stock' as const })),
+    ...FUND_CATALOG.map((f) => ({
       symbol: f.symbol, name: f.name, kind: f.type === 'etf' ? 'etf' as const : 'mutual' as const,
-    }))
-    return [...stocks, ...funds]
-  }, [universe])
+    })),
+  ], [])
 
   const matches = useMemo(() => {
     const q = query.trim().toUpperCase()
     if (!q) return []
-    // Symbol prefix matches first (what traders type), then name substring.
-    const bySymbol = options.filter((o) => o.symbol.toUpperCase().startsWith(q))
-    const byName = options.filter((o) =>
+    // Catalog symbol-prefix matches first (instant, what traders type), then the
+    // server's ranked matches over every listed stock, then catalog name matches.
+    const bySymbol = localOptions.filter((o) => o.symbol.toUpperCase().startsWith(q))
+    const remoteStocks: SymbolOption[] = (remote?.ok ? remote.entries : []).map((e) => ({
+      symbol: e.symbol, name: e.name, kind: 'stock' as const,
+    }))
+    const byName = localOptions.filter((o) =>
       !o.symbol.toUpperCase().startsWith(q) && o.name.toUpperCase().includes(q))
-    return [...bySymbol, ...byName].slice(0, 12)
-  }, [options, query])
+    const seen = new Set<string>()
+    const out: SymbolOption[] = []
+    for (const o of [...bySymbol, ...remoteStocks, ...byName]) {
+      const key = o.symbol.toUpperCase()
+      if (!seen.has(key)) { seen.add(key); out.push(o) }
+    }
+    return out.slice(0, 12)
+  }, [localOptions, remote, query])
 
   const pick = (s: string) => {
     onSelect(s.toUpperCase())

@@ -52,8 +52,12 @@
 // one, so sorting or screening on those over the whole list is refused (the rule
 // set when fund return screening was switched off). Sorts and screens on the SEC
 // figures (earnings and dividends per share, shares outstanding) cover every
-// stock. A sector is known only for the curated 79: the SEC's industry code
-// needs one request per company.
+// stock. A sector covers every stock too since D246 (2026-12-05): each company's
+// SEC industry code is read offline in bulk by `npm run sectors:build`
+// (lib/data/stockSectors.ts) and grouped into the app's sector names by
+// lib/data/sicSectors.ts — no longer one request per company.
+
+import type { SectorId } from './equityCatalog'
 
 /** The exchanges whose listings the wider list keeps (owner, D205). */
 export const LISTED_EXCHANGES = ['NYSE', 'Nasdaq'] as const
@@ -220,14 +224,18 @@ export interface WideRow {
   symbol: string
   name: string
   exchange: string | null
+  /** The app's sector group, from the company's SEC industry code (sicSectors.ts); curated names keep their hand-assigned one. */
+  sector: SectorId
+  /** The SEC's own title for that code, shown as the industry. */
+  industry: string
   eps: number | null
   dividendsPerShare: number | null
   dividendState: 'paid' | 'none' | 'unknown'
   shares: { val: number } | null
 }
 
-/** The sorts that cover every stock: the SEC's list order, the ticker, and the SEC figures. */
-export const WIDE_SORT_KEYS = ['list', 'symbol', 'eps', 'dps', 'shares'] as const
+/** The sorts that cover every stock: the SEC's list order, the ticker, the sector, and the SEC figures. */
+export const WIDE_SORT_KEYS = ['list', 'symbol', 'sector', 'eps', 'dps', 'shares'] as const
 export type WideSortKey = typeof WIDE_SORT_KEYS[number]
 
 export const isWideSortKey = (v: string): v is WideSortKey => (WIDE_SORT_KEYS as readonly string[]).includes(v)
@@ -239,6 +247,8 @@ export const WHOLE_LIST_PRICE_REFUSAL =
 export interface WideFilters {
   query: string
   exchange: 'all' | ListedExchange
+  /** One sector group, from each company's SEC industry code; 'all' = no bound. */
+  sector: 'all' | SectorId
   /** Earnings per share range (dollars); NaN = no bound. */
   epsMin: number
   epsMax: number
@@ -253,7 +263,7 @@ export interface WideFilters {
 }
 
 export const NO_WIDE_FILTERS: WideFilters = {
-  query: '', exchange: 'all',
+  query: '', exchange: 'all', sector: 'all',
   epsMin: NaN, epsMax: NaN, dpsMin: NaN, dpsMax: NaN, sharesMinM: NaN, sharesMaxM: NaN,
   payersOnly: false, withEarningsOnly: false,
 }
@@ -272,6 +282,7 @@ export function filterWide<T extends WideRow>(rows: readonly T[], f: WideFilters
   return rows.filter((r) =>
     (!q || r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)) &&
     (f.exchange === 'all' || r.exchange === f.exchange) &&
+    (f.sector === 'all' || r.sector === f.sector) &&
     (!f.withEarningsOnly || r.eps != null) &&
     (!f.payersOnly || r.dividendState === 'paid') &&
     inRange(r.eps, f.epsMin, f.epsMax) &&
@@ -290,6 +301,7 @@ export function sortWide<T extends WideRow>(rows: readonly T[], key: WideSortKey
   const value = (r: T): number | string | null => {
     switch (key) {
       case 'symbol': return r.symbol
+      case 'sector': return `${r.sector} ${r.industry}`
       case 'eps':    return r.eps
       case 'dps':    return dividendForScreen(r)
       default:       return r.shares?.val ?? null
