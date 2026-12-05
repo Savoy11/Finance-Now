@@ -146,6 +146,15 @@ export const DATA_METHODS: readonly MethodSection[] = [
     ],
   },
   {
+    id: 'asset-performance',
+    title: 'Historic performance',
+    decided: '2026-12-05',
+    paragraphs: [
+      'Each asset’s page shows how it has moved over standard windows — one, three and six months, the year so far, and one, three and five years. Every figure is the percent change of the latest closing value against the value at the window’s start: the latest value on or before that date, and only within fourteen days of it. A window the series does not honestly cover shows a dash — a three-year figure is never measured from a younger series’ own start, and a series whose latest value is more than fourteen days old shows no figures and says why.',
+      'What the closes are, and where they come from, differs by asset and is said under each card. A coin’s come from the crypto chart sources, daily up to a year and weekly beyond. A stock’s or fund’s are dividend- and split-adjusted daily closes from the trailing-returns providers, measured in trading days; a fund page’s card is worked out from market prices and is separate from the fund’s own reported returns further down the page. A commodity’s or the Dollar Index’s come from the same providers as its chart, so with no provider key the card says so instead of showing figures. A currency pair’s come from the European Central Bank’s daily reference rates. A Treasury yield is not a price, so its card shows the change in the yield itself over each window, in basis points, and says it is a change in level, not a return.',
+    ],
+  },
+  {
     id: 'fund-costs',
     title: 'Fund costs',
     paragraphs: [

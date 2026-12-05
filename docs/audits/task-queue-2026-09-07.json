@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 422,
-  "outstanding": 417,
+  "total_verified": 423,
+  "outstanding": 418,
   "by_status": {
-   "closed": 290,
+   "closed": 291,
    "parked": 120,
    "open": 7,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 120,
+   "remote-dev": 121,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 290,
+  "closed_by_annotation": 291,
   "counts_recomputed_on": "2026-12-05",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 417
+  "total": 418
  },
  "blocking_decisions": [
   {
@@ -17968,6 +17968,58 @@
      "frontend/src/app/(dashboard)/equities/SecWideList.tsx",
      "frontend/src/app/live-data/stock-universe/route.ts",
      "docs/decisions/2026-12-05-owner-decisions.md"
+    ]
+   }
+  },
+  {
+   "id": "T-478",
+   "title": "Historic performance (1M/3M/6M/YTD/1Y/3Y/5Y) on every asset's page — coins' Overview tab first, then every other asset type (owner request, D247)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-05",
+    "by": "owner request, 2026-12-05 (recorded verbatim in D247)",
+    "why": "Owner: \"The other thing that needs to be added is 1 mo, 3 mo, 6 mo, 1 yr, 3 yr ect performance of an asset on that assets page. We need to update the overview tab for crypto currencies to include historic performance. Please check the other assets types to confirm that they get the same treatment.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D247",
+    "D137",
+    "D203",
+    "T-434",
+    "T-441",
+    "T-459",
+    "T-470",
+    "T-401",
+    "D163"
+   ],
+   "summary": "One pure helper (lib/data/assetPerformance.ts: the baseline is the latest value at or before each window's start within 14 days; an uncovered window is null, never measured from a younger series' own start; a series over 14 days quiet reports stale and shows why) and one face (PerformanceCard) behind six wirings, each on the source its page's charts already trust. Coins (Overview tab): two closes=1 requests — a daily year and a weekly DECADE, because the 5Y range slices to exactly 1825 days and its first point lands after the 5Y window's start — registered in closesReaders/closesCredits with Coin Metrics' credit carried (T-434). Stocks and funds: security-returns fetched long (?years=5; SecurityReturns gains m6/y3/y5 with no fall-back-to-start; T-441's shared adjusted basis, T-401's unadjusted warning carried); the fund card says it is market prices, apart from the fund's own filed returns (T-459). Commodities, the Dollar Index and rate futures: the keyed chart ladder, honestly empty with no key. ECB pairs: the Bank's daily rates with its citation line (D203). Treasury yields: the CHANGE IN LEVEL in basis points, uncoloured — not a return (the D137 shape). The methods page gained 'Historic performance' in the same PR (D163); the coin page's 7/30-day rows stay, being CoinGecko's own figures with their own basis.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-05-owner-decisions.md",
+     "lines": "D247",
+     "quote": "1 mo, 3 mo, 6 mo, 1 yr, 3 yr ect performance of an asset on that assets page … check the other assets types to confirm that they get the same treatment."
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-05",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and gated the day it was asked. assetPerformance.test.ts drives the helper's rules (window coverage, the 14-day baseline tolerance, the hole case, YTD needing a previous-year value, the stale series, month-end clamping, bp changes vs returns); returns.test.ts pins that a year of closes reports no 3Y/5Y; assetPerformanceWiring.test.ts pins all six mounts, the 10Y-not-5Y long range, ?years=5, the T-401 warning, the bp unit staying uncoloured and the ECB citation; closesReaders/closesCredits hold the new crypto reader to the closes rules and the Coin Metrics credit.",
+    "evidence": [
+     "frontend/src/lib/data/assetPerformance.ts",
+     "frontend/src/lib/data/__tests__/assetPerformance.test.ts",
+     "frontend/src/components/markets/PerformanceCard.tsx",
+     "frontend/src/components/assets/CoinPerformanceCard.tsx",
+     "frontend/src/components/markets/SecurityPerformanceCard.tsx",
+     "frontend/src/components/markets/MacroPerformanceCards.tsx",
+     "frontend/src/lib/data/__tests__/assetPerformanceWiring.test.ts",
+     "frontend/src/lib/legal/dataMethods.ts"
     ]
    }
   }
@@ -44150,6 +44202,10 @@
    {
     "on": "2026-11-26",
     "what": "D245 build pass complete: all five scout items built, tested and closed — T-475 (Brief grounded dates) and T-476 (get_stock_holders tool) and T-474 (Security activity card) and T-473 (tracked-vs-index replay, with counsel question A16 filed beside A15) on 2026-11-25, T-472 (the two-quarter 13F ownership change) on 2026-11-26. Open 12 -> 7, closed 284 -> 289; the seven left open are the counsel- and owner-gated set unchanged."
+   },
+   {
+    "on": "2026-12-05",
+    "what": "Owner-request pass: T-477 (Stock Registry unified on the SEC's full list, D246) and T-478 (historic performance on every asset's page, D247) filed and closed the day they were asked; the quarterly holders:build re-ran (fund N-PORTs refreshed; the SEC has not yet published the Sep–Nov 13F set, so the Q3 roll waits on it). Closed 289 -> 291; the seven open items are the counsel- and owner-gated set, unchanged."
    }
   ]
  }
