@@ -129,12 +129,20 @@ export const DATA_METHODS: readonly MethodSection[] = [
   {
     id: 'stock-list',
     title: 'Which stocks the Stock Registry lists',
-    decided: '2026-11-07',
+    decided: '2026-12-05',
     paragraphs: [
-      'The Stock Registry has two lists. The curated list is 79 large US companies, each with its sector. “Every NYSE & Nasdaq stock” is every common stock that the SEC’s own list of companies, tickers and exchanges names on the New York Stock Exchange or Nasdaq. It needs no data subscription and is refreshed daily.',
-      'That list leaves out tickers listed on other exchanges or traded over the counter; preferred shares, warrants, units and rights, which are told apart by the form of their ticker; and funds and exchange-traded trusts, meaning tickers the app already knows as funds and names that say ETF, ETN or Fund. A few closed-end funds or trusts that file reports the way companies do may remain. The page says how many tickers it left out, and why.',
-      'Earnings and dividends per share, and shares outstanding, come from each company’s SEC filings by the same rules as P/E and yield above, and the list can be screened and sorted on them across every stock. Price, market cap, P/E and yield need a live quote, so they are worked out only for the 50 stocks on screen, and the list is never sorted or screened on them: a sort that had seen fifty stocks would order them as though it had seen every one. Where a company lists more than one class of shares, its per-share figures are the company’s own and may be stated for one class only, and the row says so.',
-      'A sector is known only for the 79 curated stocks. The SEC records each company’s industry, but reading it takes one request per company.',
+      'The Stock Registry is one list: every common stock that the SEC’s own list of companies, tickers and exchanges names on the New York Stock Exchange or Nasdaq. It needs no data subscription and is refreshed daily. Until 2026-12-05 the page also offered a hand-kept list of 79 large US companies; that list remains as reference data behind the app’s descriptions and hand-checked sectors, but the page shows every stock.',
+      'The list leaves out tickers listed on other exchanges or traded over the counter; preferred shares, warrants, units and rights, which are told apart by the form of their ticker; and funds and exchange-traded trusts, meaning tickers the app already knows as funds and names that say ETF, ETN or Fund. A few closed-end funds or trusts that file reports the way companies do may remain. The page says how many tickers it left out, and why.',
+      'Earnings and dividends per share, and shares outstanding, come from each company’s SEC filings by the same rules as P/E and yield above, and the list can be screened and sorted on them across every stock. Price, market cap, P/E, yield and trailing returns need a live quote, so they are worked out only for the 50 stocks on screen, and the list is never sorted or screened on them: a sort that had seen fifty stocks would order them as though it had seen every one. Where a company lists more than one class of shares, its per-share figures are the company’s own and may be stated for one class only, and the row says so.',
+    ],
+  },
+  {
+    id: 'stock-sectors',
+    title: 'A stock’s sector',
+    decided: '2026-12-05',
+    paragraphs: [
+      'A stock’s sector comes from the industry code on the company’s own SEC registrant record — the Standard Industrial Classification the SEC files the company under. Those codes are read in bulk from the SEC’s published company records, dated on the page, never one request at a time, and grouped by a fixed, hand-kept table into the app’s eleven sector names. The SEC’s own title for the code is shown as the company’s industry.',
+      'The 79 hand-checked companies keep their hand-assigned sector, because a filing code cannot always match how the market classes a company: internet platforms file under computer services, and payment networks under business services, so by code alone Alphabet would read as technology rather than communication services. For every other company the code’s grouping is shown as what it is. A company whose record carries no code — many investment companies do not — is shown under Other, never guessed from its name.',
     ],
   },
   {
