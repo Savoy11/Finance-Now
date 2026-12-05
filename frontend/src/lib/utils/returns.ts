@@ -16,8 +16,13 @@ export interface CloseSeries {
 export interface SecurityReturns {
   m1: number | null
   m3: number | null
+  m6: number | null
   ytd: number | null
   y1: number | null
+  /** Null unless the series was fetched long AND reaches back far enough — a
+   *  2.5-year series never reports a "3Y" figure measured from its own start. */
+  y3: number | null
+  y5: number | null
   /**
    * ⚠ False means these figures were computed on UNADJUSTED closes, so a split
    * or distribution inside the window distorts them — a 4:1 split reads as -75%.
@@ -57,9 +62,15 @@ export function computeReturns(series: CloseSeries, nowYear: number): SecurityRe
   return {
     m1: pctChange(at(21), last),
     m3: pctChange(at(63), last),
+    // The longer windows (D247) have NO fall-back-to-start: y1's exists for a
+    // series a few sessions short of a year, but a series that reaches only
+    // half a window must read null rather than wear the window's label.
+    m6: pctChange(at(126), last),
     ytd: pctChange(ytdBase, last),
     // ~252 trading days; fall back to the series start if slightly short.
     y1: pctChange(at(251) ?? (closes.length >= 200 ? closes[0] : undefined), last),
+    y3: pctChange(at(756), last),
+    y5: pctChange(at(1260), last),
     // Carried through verbatim, never inferred: only the fetcher knows whether a
     // close fell back to the unadjusted price, and a figure that cannot say how
     // it was computed is the thing T-401 was about.

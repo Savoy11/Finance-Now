@@ -93,8 +93,8 @@ function chunk<T>(items: T[], size: number): T[][] {
  * `?symbols=` is capped at 60. Do not raise either to "make returns work" — on
  * Starter that trades a licence-compliant route for a rate-limit failure.
  */
-async function fetchTiingoSeries(symbol: string, key: string): Promise<CloseSeries | null> {
-  const start = new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10)
+async function fetchTiingoSeries(symbol: string, key: string, days: number): Promise<CloseSeries | null> {
+  const start = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
   const res = await fetch(
     `https://api.tiingo.com/tiingo/daily/${encodeURIComponent(symbol.toLowerCase())}/prices?startDate=${start}&token=${key}`,
     { headers: { Accept: 'application/json' }, next: { revalidate: 0 }, signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS) }
@@ -142,8 +142,8 @@ async function fetchTiingoSeries(symbol: string, key: string): Promise<CloseSeri
  * (symbol outside the free plan — QQQ, VOO, VTSAX measured) throws, and the
  * caller's allSettled turns that into a dash for the symbol, never an error.
  */
-async function fetchFmpSeries(symbol: string, key: string): Promise<CloseSeries | null> {
-  const start = Date.now() - 400 * 86_400_000
+async function fetchFmpSeries(symbol: string, key: string, days: number): Promise<CloseSeries | null> {
+  const start = Date.now() - days * 86_400_000
   const { bars, basis } = await fetchFmpDailyHistory(symbol, key, { revalidate: FMP_RETURNS_REVALIDATE, label: 'FMP' })
   const closes: number[] = []
   const timestamps: number[] = []
@@ -159,6 +159,11 @@ async function fetchFmpSeries(symbol: string, key: string): Promise<CloseSeries 
 export async function GET(request: NextRequest) {
   const universe = request.nextUrl.searchParams.get('universe')
   const symbolsParam = request.nextUrl.searchParams.get('symbols')
+  // ?years=5 (D247): the asset pages' per-symbol Performance card asks long so
+  // y3/y5 can be measured; anything else gets the original ~400 days. The cost
+  // is payload, not requests — still one upstream call per symbol — but the
+  // registry's 50-row pages have no use for five years, so long stays opt-in.
+  const days = request.nextUrl.searchParams.get('years') === '5' ? 5 * 365 + 65 : 400
 
   let symbols: string[]
   if (universe === 'funds' || universe === 'equities') {
@@ -204,7 +209,7 @@ export async function GET(request: NextRequest) {
   if (tiingoKey) {
     let failures = 0
     for (const group of chunk(wanted, 8)) {
-      const settled = await Promise.allSettled(group.map((s) => fetchTiingoSeries(s, tiingoKey)))
+      const settled = await Promise.allSettled(group.map((s) => fetchTiingoSeries(s, tiingoKey, days)))
       settled.forEach((res, i) => {
         if (res.status === 'rejected') { failures++; return }
         if (!res.value) return
@@ -224,7 +229,7 @@ export async function GET(request: NextRequest) {
     let served = 0
     let failures = 0
     for (const group of chunk(missing, 8)) {
-      const settled = await Promise.allSettled(group.map((s) => fetchFmpSeries(s, fmpKey)))
+      const settled = await Promise.allSettled(group.map((s) => fetchFmpSeries(s, fmpKey, days)))
       settled.forEach((res, i) => {
         if (res.status === 'rejected') { failures++; return }
         if (!res.value) return
