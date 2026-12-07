@@ -129,12 +129,29 @@ export const DATA_METHODS: readonly MethodSection[] = [
   {
     id: 'stock-list',
     title: 'Which stocks the Stock Registry lists',
-    decided: '2026-11-07',
+    decided: '2026-12-05',
     paragraphs: [
-      'The Stock Registry has two lists. The curated list is 79 large US companies, each with its sector. “Every NYSE & Nasdaq stock” is every common stock that the SEC’s own list of companies, tickers and exchanges names on the New York Stock Exchange or Nasdaq. It needs no data subscription and is refreshed daily.',
-      'That list leaves out tickers listed on other exchanges or traded over the counter; preferred shares, warrants, units and rights, which are told apart by the form of their ticker; and funds and exchange-traded trusts, meaning tickers the app already knows as funds and names that say ETF, ETN or Fund. A few closed-end funds or trusts that file reports the way companies do may remain. The page says how many tickers it left out, and why.',
-      'Earnings and dividends per share, and shares outstanding, come from each company’s SEC filings by the same rules as P/E and yield above, and the list can be screened and sorted on them across every stock. Price, market cap, P/E and yield need a live quote, so they are worked out only for the 50 stocks on screen, and the list is never sorted or screened on them: a sort that had seen fifty stocks would order them as though it had seen every one. Where a company lists more than one class of shares, its per-share figures are the company’s own and may be stated for one class only, and the row says so.',
-      'A sector is known only for the 79 curated stocks. The SEC records each company’s industry, but reading it takes one request per company.',
+      'The Stock Registry is one list: every common stock that the SEC’s own list of companies, tickers and exchanges names on the New York Stock Exchange or Nasdaq. It needs no data subscription and is refreshed daily. Until 2026-12-05 the page also offered a hand-kept list of 79 large US companies; that list remains as reference data behind the app’s descriptions and hand-checked sectors, but the page shows every stock.',
+      'The list leaves out tickers listed on other exchanges or traded over the counter; preferred shares, warrants, units and rights, which are told apart by the form of their ticker; and funds and exchange-traded trusts, meaning tickers the app already knows as funds and names that say ETF, ETN or Fund. A few closed-end funds or trusts that file reports the way companies do may remain. The page says how many tickers it left out, and why.',
+      'Earnings and dividends per share, and shares outstanding, come from each company’s SEC filings by the same rules as P/E and yield above, and the list can be screened and sorted on them across every stock. Price, market cap, P/E, yield and trailing returns need a live quote, so they are worked out only for the 50 stocks on screen, and the list is never sorted or screened on them: a sort that had seen fifty stocks would order them as though it had seen every one. Where a company lists more than one class of shares, its per-share figures are the company’s own and may be stated for one class only, and the row says so.',
+    ],
+  },
+  {
+    id: 'stock-sectors',
+    title: 'A stock’s sector',
+    decided: '2026-12-05',
+    paragraphs: [
+      'A stock’s sector comes from the industry code on the company’s own SEC registrant record — the Standard Industrial Classification the SEC files the company under. Those codes are read in bulk from the SEC’s published company records, dated on the page, never one request at a time, and grouped by a fixed, hand-kept table into the app’s eleven sector names. The SEC’s own title for the code is shown as the company’s industry.',
+      'The 79 hand-checked companies keep their hand-assigned sector, because a filing code cannot always match how the market classes a company: internet platforms file under computer services, and payment networks under business services, so by code alone Alphabet would read as technology rather than communication services. For every other company the code’s grouping is shown as what it is. A company whose record carries no code — many investment companies do not — is shown under Other, never guessed from its name.',
+    ],
+  },
+  {
+    id: 'asset-performance',
+    title: 'Historic performance',
+    decided: '2026-12-05',
+    paragraphs: [
+      'Each asset’s page shows how it has moved over standard windows — one, three and six months, the year so far, and one, three and five years. Every figure is the percent change of the latest closing value against the value at the window’s start: the latest value on or before that date, and only within fourteen days of it. A window the series does not honestly cover shows a dash — a three-year figure is never measured from a younger series’ own start, and a series whose latest value is more than fourteen days old shows no figures and says why.',
+      'What the closes are, and where they come from, differs by asset and is said under each card. A coin’s come from the crypto chart sources, daily up to a year and weekly beyond. A stock’s or fund’s are dividend- and split-adjusted daily closes from the trailing-returns providers, measured in trading days; a fund page’s card is worked out from market prices and is separate from the fund’s own reported returns further down the page. A commodity’s or the Dollar Index’s come from the same providers as its chart, so with no provider key the card says so instead of showing figures. A currency pair’s come from the European Central Bank’s daily reference rates. A Treasury yield is not a price, so its card shows the change in the yield itself over each window, in basis points, and says it is a change in level, not a return.',
     ],
   },
   {
@@ -144,6 +161,7 @@ export const DATA_METHODS: readonly MethodSection[] = [
       `Expense ratios for all ${FUND_CATALOG.length} funds are checked against each fund’s own SEC filings; the oldest check still standing is from ${FUND_FEES_LAST_VERIFIED}. Where the issuer waives part of the fee, the figure is the fee paid today.`,
       'A sales charge (load) is included in the Fee Drag projection only once its rate is verified from the prospectus. An unverified load is named in words and left out of the figures, which then understate the cost, and the page says so.',
       `A portfolio's costs card adds these expense ratios up across the funds it holds: the expense ratio weighted by value, what it costs in dollars a year, and what it costs over ${COST_HORIZON_YEARS} years against a ${COST_BENCHMARK_ER_PCT}% index fund at ${COST_RETURN_PCT}% a year before fees, worked out as the fund pages work it out. On a tracked portfolio the dollars are the funds' values at live prices, and a fund with no live price is left out and named; a front-end sales charge is paid once at purchase, so on funds already held it is not counted as a cost still to come, and the card says so. On a what-if portfolio, which stands for a purchase, verified sales charges are included. A what-if portfolio has no real dollars, so its costs are shown per ${PER_WHAT_IF_USD.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} invested in its mix. Stocks and coins held directly carry no expense ratio. The card shows figures only: it sets no threshold and gives no warning.`,
+      'A fund page also states the fee range of its category: the cheapest and dearest expense ratio across the catalog’s funds in that category, with the count of funds the range covers. It is the smallest and largest of those checked figures, nothing more — no average, no percentile, and no judgment of where the fund sits. The range covers this app’s catalog, a selection, not the whole market, and the page says so. The funds listed beside it are in alphabetical order by ticker, never ordered by fee, size or return.',
     ],
   },
   {

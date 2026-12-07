@@ -20,6 +20,7 @@ import { StockBetaCard } from '@/components/markets/StockBetaCard'
 import { NextEarningsCard } from '@/components/markets/NextEarnings'
 import { QuarterlyResults } from '@/components/markets/QuarterlyResults'
 import { StockOwnershipCards } from '@/components/markets/StockOwnershipCards'
+import { SecurityPerformanceCard } from '@/components/markets/SecurityPerformanceCard'
 import { getEquity, secFilingsUrl, SECTOR_INFO, type SectorId } from '@/lib/data/equityCatalog'
 import { formatCurrency, formatPercent } from '@/lib/utils/format'
 import { STALE_TIME_SHORT } from '@/lib/constants'
@@ -188,6 +189,8 @@ function EquityDetailInner() {
         <div className="xl:col-span-2 space-y-4">
           <PriceChartCard symbol={symbol} />
           <FiftyTwoWeekBar symbol={symbol} price={price} />
+          {/* Historic performance over standard windows (D247). */}
+          <SecurityPerformanceCard symbol={symbol} />
           <FinancialRatios symbol={symbol} price={price} shareChange={dyn?.symbol === symbol ? dyn.shareChange : null} />
           <FundamentalsTrend symbol={symbol} />
           {/* T-471: who holds the stock — the company's own share split with

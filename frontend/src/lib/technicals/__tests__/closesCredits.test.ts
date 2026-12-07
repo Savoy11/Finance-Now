@@ -35,6 +35,11 @@ const files = walk(SRC).map(rel)
 /** How each closes reader carries the credit on, as code that must be present. */
 const CARRIES_CREDIT: Record<string, readonly string[]> = {
   'lib/technicals/sweep.ts': ['parseCredits(json.attributions)', 'onCredits?.(credits)'],
+  // Both of its requests can be served by Coin Metrics, so both responses' credits merge.
+  'components/assets/CoinPerformanceCard.tsx': [
+    'mergeCredits(parseCredits(daily.data?.attributions), parseCredits(long.data?.attributions))',
+    'credits={credits}',
+  ],
   'hooks/useCryptoChartSeries.ts': ['credits: parseCredits(data?.attributions)'],
   'components/assets/CycleContext.tsx': ['parseCredits(btcDaily.attributions)', '<RequiredCredits credits={piCycleCredits}'],
   'app/(dashboard)/scanner/page.tsx': ['parseCredits(json.attributions)', '<RequiredCredits credits={credits}'],

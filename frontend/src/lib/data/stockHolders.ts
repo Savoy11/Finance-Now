@@ -209,7 +209,7 @@ export interface StockHoldersResponse {
 // to the file's own builtOn so the two cannot drift. 13F sets are quarterly
 // with a 45-day filing deadline, so past ~120 days a newer quarter's set and
 // fresher N-PORT filings are out.
-export const STOCK_HOLDERS_BUILT_ON = '2026-11-25'
+export const STOCK_HOLDERS_BUILT_ON = '2026-12-05'
 export const STOCK_HOLDERS_STALE_AFTER_DAYS = 120
 
 export function stockHoldersAgeDays(now: Date = new Date()): number {

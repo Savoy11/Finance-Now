@@ -57,6 +57,9 @@ async function fetchCoinGecko(extraIds: string[]): Promise<Fetched> {
     ath_change_percentage: number | null
     total_supply: number | null; max_supply: number | null
     market_cap_rank: number | null
+    high_24h: number | null; low_24h: number | null
+    ath: number | null; ath_date: string | null
+    atl: number | null; atl_date: string | null
   }>
   const quotes: Record<string, unknown> = {}
   const extraQuotes: Record<string, unknown> = {}
@@ -82,6 +85,14 @@ async function fetchCoinGecko(extraIds: string[]): Promise<Fetched> {
       totalSupply: row.total_supply ?? null,
       maxSupply: row.max_supply ?? null,
       marketCapRank: row.market_cap_rank ?? null,
+      // The day's traded range and the all-time extremes with their dates
+      // (D248) — more fields of the same /coins/markets call, no extra request.
+      high24h: row.high_24h ?? null,
+      low24h: row.low_24h ?? null,
+      athPrice: row.ath ?? null,
+      athDate: row.ath_date ?? null,
+      atlPrice: row.atl ?? null,
+      atlDate: row.atl_date ?? null,
     }
   }
   return { quotes, extraQuotes }

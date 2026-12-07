@@ -6,6 +6,7 @@ import { clsx } from 'clsx'
 import { ArrowLeft } from 'lucide-react'
 import { PriceChartCard } from '@/components/markets/PriceChartCard'
 import { TermStructureCard } from '@/components/markets/TermStructureCard'
+import { ChartPerformanceCard } from '@/components/markets/MacroPerformanceCards'
 import { SourceLine } from '@/components/ui/SourceLine'
 import { AssetActions } from '@/components/markets/AssetActions'
 import { InstrumentNewsCard } from '@/components/markets/InstrumentNewsCard'
@@ -91,6 +92,12 @@ export function CommodityDetailClient({ slug }: { slug: string }) {
           {/* Cents-quoted contracts (grains, softs, livestock) chart as bare
               numbers — a $-prefixed axis would mislabel 472¢ corn as $472. */}
           <PriceChartCard symbol={entry.symbol} valueFormat={entry.quoteBasis === 'cents' ? 'plain' : 'usd'} />
+
+          {/* Historic performance over standard windows (D247) — the same keyed
+              ladder as the chart, so an unserved symbol reads honestly empty. */}
+          <div className="mt-4">
+            <ChartPerformanceCard symbol={entry.symbol} />
+          </div>
 
           {/* The forward curve is what the ETF-proxy caveat below is actually
               about: contango IS the roll cost that makes a futures-backed fund

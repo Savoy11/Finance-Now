@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 422,
-  "outstanding": 416,
+  "total_verified": 424,
+  "outstanding": 419,
   "by_status": {
-   "closed": 289,
+   "closed": 292,
    "parked": 120,
    "open": 7,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 119,
+   "remote-dev": 122,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 289,
-  "counts_recomputed_on": "2026-11-26",
+  "closed_by_annotation": 292,
+  "counts_recomputed_on": "2026-12-05",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 416
+  "total": 419
  },
  "blocking_decisions": [
   {
@@ -4041,7 +4041,7 @@
     "reason": "The half the item calls actionable is built, exactly as the next_action specified. EquitiesClient.tsx imports `SecurityReturnsResponse` (:18), declares `ytdPct`/1Y on its row type (:55-56), queries `/live-data/security-returns?symbols=` for the visible page only (:218-233 — with a comment explaining that `?universe=` is refused rather than truncated), maps results onto rows (:237-245), renders YTD and 1Y headers at :391-395 and cells at :438, and prints a footer at :479-483 saying returns cover the visible page only and are not sortable or screenable, plus an amber note when no Tiingo/FMP key is configured. Sorting and screening are deliberately off — the same reason fund return screening is off. The universe-wide half remains refused by the route itself (security-returns/route.ts:99-110 returns an explicit reason; MAX_SYMBOLS=60 at :39) and is now parked under D21 (docs/decisions/2026-09-18-owner-decisions.md:7-25), which names `security-returns` as the single-sourced surface with no fallback and explicitly defers the paid remedy. The next_action's own instruction for that half was \"leave parked\", so nothing actionable remains under this item. docs/FEATURE-ADDITIONS.md already carries a dated 2026-09-08 update saying the possible half is built; the queue JSON is the only ledger still reading open.",
     "approved_by": "owner, 2026-09-21 — approved the checklist-steward sweep 2 batch (docs/audits/steward-sweep-2-2026-09-21.md)",
     "evidence": [
-     "frontend/src/app/(dashboard)/equities/EquitiesClient.tsx:227-228"
+     "frontend/src/app/(dashboard)/equities/SecWideList.tsx — the page-scoped security-returns?symbols= query; lived at EquitiesClient.tsx:227-228 until the curated view retired (D246, 2026-12-05)"
     ]
    }
   },
@@ -7006,7 +7006,7 @@
     "approved_by": "owner, 2026-10-07: \"go with the recommendations\"",
     "evidence": [
      "docs/assessments/screener-consistency-2026-07-30.md",
-     "frontend/src/app/(dashboard)/equities/EquitiesClient.tsx",
+     "docs/decisions/2026-12-05-owner-decisions.md — the fixed file, EquitiesClient.tsx, retired with the curated view (D246); its guard below still runs on the one remaining stock screener",
      "frontend/src/lib/hooks/__tests__/screenerUrlKeys.test.ts",
      "docs/decisions/2026-10-07-owner-decisions.md"
     ]
@@ -13668,7 +13668,7 @@
     "evidence": [
      "frontend/src/app/live-data/security-returns/route.ts — sticky adjusted flag at the fallback site",
      "frontend/src/lib/utils/returns.ts — CloseSeries.adjusted, SecurityReturns.adjusted",
-     "frontend/src/app/(dashboard)/equities/EquitiesClient.tsx — ReturnCell marker",
+     "frontend/src/app/(dashboard)/equities/SecWideList.tsx — ReturnCell marker; moved from EquitiesClient.tsx when the curated view retired (D246, 2026-12-05)",
      "frontend/src/app/(dashboard)/funds/FundsClient.tsx — funds-specific marker copy",
      "frontend/src/lib/utils/__tests__/returns.test.ts — 4 tests: carried verbatim, never inferred, never alters a figure"
     ]
@@ -16256,7 +16256,7 @@
      "frontend/src/lib/server/secListings.ts",
      "frontend/src/app/live-data/stock-universe/route.ts",
      "frontend/src/app/(dashboard)/equities/SecWideList.tsx",
-     "frontend/src/app/(dashboard)/equities/EquitiesClient.tsx",
+     "docs/decisions/2026-12-05-owner-decisions.md — the two-list switch lived in EquitiesClient.tsx until D246 made this list the registry itself",
      "frontend/src/lib/data/__tests__/secListings.test.ts",
      "frontend/scripts/test-live-data.mjs",
      "docs/decisions/2026-11-07-owner-decisions.md"
@@ -17918,6 +17918,159 @@
     "evidence": [
      "frontend/src/lib/agents/tools.ts (stockHoldersFact)",
      "frontend/src/lib/agents/__tests__/stockHoldersTool.test.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-477",
+   "title": "Stock Registry unified on the SEC's full NYSE/Nasdaq list: sector filter over every stock from SEC industry codes, curated view retired (owner request, D246)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-05",
+    "by": "owner request, 2026-12-05 (recorded verbatim in D246)",
+    "why": "Owner: \"We need to make a change to the stock registry page. We need to apply the filter options from the curated list to the list that shows all of the stocks on the exchange. Once this is completed we can remove the curated list and have all instances through out the app pull from the full market list.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "D246",
+    "T-450",
+    "D205",
+    "D170",
+    "D167",
+    "T-282",
+    "D163"
+   ],
+   "summary": "Two halves, both landed. (1) The one curated-list filter the full list was missing and could honestly gain is the sector: every listed company's SEC industry code (SIC) is read offline in bulk by `npm run sectors:build` from the SEC's bulk submissions data into stockSectors.generated.json (120-day clock) and grouped into the app's 11 sector names by lib/data/sicSectors.ts — chosen over the quarterly financial-statement data sets, which were measured 9% short of the listed population (Exxon's post-reorganisation CIK among the missing). The curated 79's hand sectors are the grouping's measured ground truth: 73 agree, and the 6 codes that cannot carry the market's classing are pinned in SIC_SECTOR_DIVERGENCES (curated names keep their hand sector on every surface). The price-derived range screens (market cap, P/E, price, yield) do NOT port: over ~4,100 stocks only the 50 rows on screen have a live quote, so the recorded refusal stands and the registry is now the second documented exemption to the 2026-08-22 price-sort rule. (2) The SEC list IS the registry: the two-list switch and the curated view retired (EquitiesClient.tsx deleted); the SEC list gained the sector chips/column/sort and the page-scoped YTD/1Y columns; SymbolSearch searches the server's ranked ?q= over every listed stock; ?symbols= batches resolve non-catalog listings; old curated-screener links map sector/q/payers/sort onto the new list and self-clean. Deliberately bounded and named: the Equity Scanner sweep and AI Outlier Scan stay on their quoted universes, the command palette's quick-jump stock entries stay on the catalog, news ticker-tagging stays catalog-scoped.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-05-owner-decisions.md",
+     "lines": "D246",
+     "quote": "apply the filter options from the curated list to the list that shows all of the stocks on the exchange. Once this is completed we can remove the curated list and have all instances through out the app pull from the full market list."
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-05",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and gated the day it was asked. The sector build ran against the real data from this container: 6,012 NYSE/Nasdaq-listed companies on the SEC's list, 5,602 with an industry code on their registrant record, 0 missing from the bulk archive; the grouping maps all but 2 coded companies into a named sector and populates all eleven groups; the curated check printed 73 of 79 agreeing with only the six named divergences. stockSectors.test.ts pins the map's rules, the divergence list, the generated file's own counts, the builtOn↔clock equality, and the three cases the source was chosen for (Apple, Exxon's new CIK, Ares Capital's no-code record reading Other). The staleness checker discovers the new 120-day clock. T-282's screener-link guard (screenerUrlKeys.test.ts) now runs on the one remaining stock screener with its mutation case rebuilt; priceSortCoverage.test.ts carries the registry as a documented exemption whose rationale must stay in the file; four closed items' evidence pointers that named the deleted EquitiesClient.tsx were repointed at where each piece now lives, with the move dated (C9 green). Methods page: the stock-list entry rewritten and 'A stock's sector' added (D163, same PR). Full suite, tsc, lint and next build green.",
+    "evidence": [
+     "frontend/scripts/build-stock-sectors.ts",
+     "frontend/src/lib/data/sicSectors.ts",
+     "frontend/src/lib/data/stockSectors.ts",
+     "frontend/src/lib/data/stockSectors.generated.json",
+     "frontend/src/lib/data/__tests__/stockSectors.test.ts",
+     "frontend/src/app/(dashboard)/equities/SecWideList.tsx",
+     "frontend/src/app/live-data/stock-universe/route.ts",
+     "docs/decisions/2026-12-05-owner-decisions.md"
+    ]
+   }
+  },
+  {
+   "id": "T-478",
+   "title": "Historic performance (1M/3M/6M/YTD/1Y/3Y/5Y) on every asset's page — coins' Overview tab first, then every other asset type (owner request, D247)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-05",
+    "by": "owner request, 2026-12-05 (recorded verbatim in D247)",
+    "why": "Owner: \"The other thing that needs to be added is 1 mo, 3 mo, 6 mo, 1 yr, 3 yr ect performance of an asset on that assets page. We need to update the overview tab for crypto currencies to include historic performance. Please check the other assets types to confirm that they get the same treatment.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D247",
+    "D137",
+    "D203",
+    "T-434",
+    "T-441",
+    "T-459",
+    "T-470",
+    "T-401",
+    "D163"
+   ],
+   "summary": "One pure helper (lib/data/assetPerformance.ts: the baseline is the latest value at or before each window's start within 14 days; an uncovered window is null, never measured from a younger series' own start; a series over 14 days quiet reports stale and shows why) and one face (PerformanceCard) behind six wirings, each on the source its page's charts already trust. Coins (Overview tab): two closes=1 requests — a daily year and a weekly DECADE, because the 5Y range slices to exactly 1825 days and its first point lands after the 5Y window's start — registered in closesReaders/closesCredits with Coin Metrics' credit carried (T-434). Stocks and funds: security-returns fetched long (?years=5; SecurityReturns gains m6/y3/y5 with no fall-back-to-start; T-441's shared adjusted basis, T-401's unadjusted warning carried); the fund card says it is market prices, apart from the fund's own filed returns (T-459). Commodities, the Dollar Index and rate futures: the keyed chart ladder, honestly empty with no key. ECB pairs: the Bank's daily rates with its citation line (D203). Treasury yields: the CHANGE IN LEVEL in basis points, uncoloured — not a return (the D137 shape). The methods page gained 'Historic performance' in the same PR (D163); the coin page's 7/30-day rows stay, being CoinGecko's own figures with their own basis.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-05-owner-decisions.md",
+     "lines": "D247",
+     "quote": "1 mo, 3 mo, 6 mo, 1 yr, 3 yr ect performance of an asset on that assets page … check the other assets types to confirm that they get the same treatment."
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-05",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and gated the day it was asked. assetPerformance.test.ts drives the helper's rules (window coverage, the 14-day baseline tolerance, the hole case, YTD needing a previous-year value, the stale series, month-end clamping, bp changes vs returns); returns.test.ts pins that a year of closes reports no 3Y/5Y; assetPerformanceWiring.test.ts pins all six mounts, the 10Y-not-5Y long range, ?years=5, the T-401 warning, the bp unit staying uncoloured and the ECB citation; closesReaders/closesCredits hold the new crypto reader to the closes rules and the Coin Metrics credit.",
+    "evidence": [
+     "frontend/src/lib/data/assetPerformance.ts",
+     "frontend/src/lib/data/__tests__/assetPerformance.test.ts",
+     "frontend/src/components/markets/PerformanceCard.tsx",
+     "frontend/src/components/assets/CoinPerformanceCard.tsx",
+     "frontend/src/components/markets/SecurityPerformanceCard.tsx",
+     "frontend/src/components/markets/MacroPerformanceCards.tsx",
+     "frontend/src/lib/data/__tests__/assetPerformanceWiring.test.ts",
+     "frontend/src/lib/legal/dataMethods.ts"
+    ]
+   }
+  },
+  {
+   "id": "T-479",
+   "title": "Fill out the two overview pages — compact chart, day range, all-time extremes, market-cap rank and a news preview on the crypto Overview tab; category peers and the category's fee range on the fund page (owner request, D248)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-05",
+    "by": "owner request, 2026-12-05 (recorded verbatim in D248)",
+    "why": "Owner: \"Once your finished with this I want you to look at the overview page for funds and the overview page for crypto to determine if there is any additional information that can be added to fill the page out.\" The seven additions proposed were approved with \"Merge when green, then build all of it.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "D248",
+    "D247",
+    "T-478",
+    "D103",
+    "T-434",
+    "D163"
+   ],
+   "summary": "Crypto Overview tab, five: a compact price chart (the tab had NO chart — only the TA tab did) through the shared useCryptoChartSeries, every coin, area-only with no indicators, carrying ClosingPricesNotice and the Coin Metrics credit so the closes guards bind it (CoinOverviewChart); a 24-hour range bar under it; the all-time high AND low with CoinGecko's dates as Supply & Price History rows; CoinGecko's market-cap rank as the Market Cap card's subtitle; and a three-headline news preview sharing the News tab's exact query key so both surfaces cost ONE request (CoinNewsPreview). The six new quote fields are more fields of the same /coins/markets call — no new request, no new source, no terms work; the CoinMarketCap fallback does not carry them, so on it they are honestly absent. Fund page, two: 'Other funds in this category' in the sidebar, ALPHABETICAL BY TICKER, never ordered by fee, size or return (the RP-3 / item-4 no-ranking line), linking the category's Registry view; and the category's fee range as a FACT — cheapest and dearest expense ratio with the count, no percentile, no verdict, 'The catalog is a selection, not the whole market' on the card, and a one-fund category gets no range (lib/data/fundPeers.ts, pure). The methods page's Fund costs entry states the range's arithmetic (D163).",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-05-owner-decisions.md",
+     "lines": "D248",
+     "quote": "look at the overview page for funds and the overview page for crypto to determine if there is any additional information that can be added to fill the page out"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-05",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built and gated the day it was approved. fundPeers.test.ts drives the pure rules (alphabetical order pinned against a fee-ordered rewrite, self and other categories excluded, case-insensitive symbol, fee range min/max/count, null under two funds, min ≤ max over every real category); overviewAdditions.test.ts pins the wiring (the chart mounted first with the day range, the news preview sharing the News tab's query key, the rank subtitle, the ATH/ATL rows, the route and overlay carrying the six fields, the fund-page mount, the /funds?cat= link, the selection-not-market line, and that the card never re-sorts). closesReaders/closesCredits hold the new chart reader to the closes rules and the Coin Metrics credit without new registrations — it contains none of the literals they gate on and satisfies the useCryptoChartSeries caller contract.",
+    "evidence": [
+     "frontend/src/components/assets/CoinOverviewChart.tsx",
+     "frontend/src/components/assets/CoinNewsPreview.tsx",
+     "frontend/src/app/(dashboard)/assets/[id]/page.tsx",
+     "frontend/src/app/live-data/markets/route.ts",
+     "frontend/src/lib/api/live/overlay.ts",
+     "frontend/src/lib/data/fundPeers.ts",
+     "frontend/src/components/markets/FundCategoryPeers.tsx",
+     "frontend/src/lib/data/__tests__/fundPeers.test.ts",
+     "frontend/src/lib/data/__tests__/overviewAdditions.test.ts",
+     "frontend/src/lib/legal/dataMethods.ts"
     ]
    }
   }
@@ -44100,6 +44253,14 @@
    {
     "on": "2026-11-26",
     "what": "D245 build pass complete: all five scout items built, tested and closed — T-475 (Brief grounded dates) and T-476 (get_stock_holders tool) and T-474 (Security activity card) and T-473 (tracked-vs-index replay, with counsel question A16 filed beside A15) on 2026-11-25, T-472 (the two-quarter 13F ownership change) on 2026-11-26. Open 12 -> 7, closed 284 -> 289; the seven left open are the counsel- and owner-gated set unchanged."
+   },
+   {
+    "on": "2026-12-05",
+    "what": "Owner-request pass: T-477 (Stock Registry unified on the SEC's full list, D246) and T-478 (historic performance on every asset's page, D247) filed and closed the day they were asked; the quarterly holders:build re-ran (fund N-PORTs refreshed; the SEC has not yet published the Sep–Nov 13F set, so the Q3 roll waits on it). Closed 289 -> 291; the seven open items are the counsel- and owner-gated set, unchanged."
+   },
+   {
+    "on": "2026-12-05",
+    "what": "Owner-request pass: T-479 (the seven overview-page additions, D248) filed and closed the day it was approved — five on the crypto Overview tab (compact chart, day range, all-time extremes with dates, market-cap rank, news preview sharing the News tab's request) and two on the fund page (alphabetical category peers, the category's fee range as a fact). Closed 291 -> 292; the seven open items are the counsel- and owner-gated set, unchanged."
    }
   ]
  }

@@ -113,7 +113,16 @@ describe('computeReturns — short series', () => {
 
   it('handles an empty series without throwing', () => {
     const r = computeReturns({ closes: [], timestamps: [] }, 2026)
-    expect(r).toEqual({ m1: null, m3: null, ytd: null, y1: null })
+    expect(r).toEqual({ m1: null, m3: null, m6: null, ytd: null, y1: null, y3: null, y5: null })
+  })
+
+  it('the long windows (D247) have no fall-back-to-start: a year of closes reports no 3Y or 5Y', () => {
+    const closes = Array.from({ length: 260 }, (_, i) => 100 + i * 0.1)
+    const timestamps = closes.map((_, i) => 1_700_000_000 + i * 86_400)
+    const r = computeReturns({ closes, timestamps }, 2026)
+    expect(r.m6).not.toBeNull()
+    expect(r.y3).toBeNull()
+    expect(r.y5).toBeNull()
   })
 })
 

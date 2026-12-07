@@ -6,6 +6,7 @@ import { clsx } from 'clsx'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { PriceChartCard } from '@/components/markets/PriceChartCard'
 import { YieldHistoryCard } from '@/components/markets/YieldHistoryCard'
+import { ChartPerformanceCard, YieldPerformanceCard } from '@/components/markets/MacroPerformanceCards'
 import { parLabelFor } from '@/lib/data/yieldHistory'
 import { TermStructureCard } from '@/components/markets/TermStructureCard'
 import { SourceLine } from '@/components/ui/SourceLine'
@@ -132,6 +133,15 @@ export function RatesDetailClient({ slug }: { slug: string }) {
           {isYield && parLabelFor(entry.maturityYears)
             ? <YieldHistoryCard maturities={[parLabelFor(entry.maturityYears)!]} defaultMaturity={parLabelFor(entry.maturityYears)!} />
             : <PriceChartCard symbol={entry.symbol} valueFormat="plain" />}
+
+          {/* Historic change over standard windows (D247): a yield's is in basis
+              points from the official curve — a change in level, not a return;
+              a futures contract's is a % change from the keyed ladder. */}
+          <div className="mt-4">
+            {isYield && parLabelFor(entry.maturityYears)
+              ? <YieldPerformanceCard maturity={parLabelFor(entry.maturityYears)!} />
+              : <ChartPerformanceCard symbol={entry.symbol} />}
+          </div>
 
           {/* Treasury FUTURES have a contract curve; yield indices don't — for
               those, the curve is the Treasury par curve on /macro/rates, and

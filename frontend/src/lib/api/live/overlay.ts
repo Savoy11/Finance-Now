@@ -52,6 +52,10 @@ function overlayQuote(meta: Asset, quote: LiveQuote | undefined): Asset {
     priceChange7d: quote.priceChange7d ?? null,
     priceChange30d: quote.priceChange30d ?? null,
     athChangePct: quote.athChangePct ?? null,
+    athPrice: quote.athPrice ?? null,
+    athDate: quote.athDate ?? null,
+    atlPrice: quote.atlPrice ?? null,
+    atlDate: quote.atlDate ?? null,
     circulatingSupply: quote.circulatingSupply ?? null,
     totalSupply: quote.totalSupply ?? null,
     maxSupply: quote.maxSupply ?? null,
@@ -73,8 +77,9 @@ export function buildLiveMarketData(assetId: string, quote: LiveQuote | undefine
     pegDeviation: null,
     priceChange24h: quote?.priceChange24h ?? null,
     priceChangePercent24h: quote?.priceChange24h ?? null,
-    high24h: null,
-    low24h: null,
+    // Hardcoded null until D248: the quote now carries CoinGecko's own figures.
+    high24h: quote?.high24h ?? null,
+    low24h: quote?.low24h ?? null,
     circulatingSupply: quote?.circulatingSupply ?? null,
     // Was hardcoded null while the quote carried CoinGecko's total supply (T-449 b).
     totalSupply: quote?.totalSupply ?? null,

@@ -17,6 +17,8 @@ import { SourceLine } from '@/components/ui/SourceLine'
 import { AssetActions } from '@/components/markets/AssetActions'
 import { ProvenanceNotice } from '@/components/ui/ProvenanceNotice'
 import { PriceChartCard, FiftyTwoWeekBar } from '@/components/markets/PriceChartCard'
+import { SecurityPerformanceCard } from '@/components/markets/SecurityPerformanceCard'
+import { FundCategoryPeers } from '@/components/markets/FundCategoryPeers'
 import { MarketNewsList } from '@/components/markets/MarketNewsList'
 import {
   computeFeeDrag, fundSalesCharge, FUND_CATEGORY_INFO, FUND_RISK_INFO, FUND_STRATEGY_INFO,
@@ -352,6 +354,12 @@ function FundDetailInner() {
         <div className="xl:col-span-2 space-y-4">
           <PriceChartCard symbol={symbol} />
           <FiftyTwoWeekBar symbol={symbol} price={price} />
+          {/* Historic performance from daily market prices (D247) — distinct
+              from FundReturnsCard below, which is the fund's own filed returns. */}
+          <SecurityPerformanceCard
+            symbol={symbol}
+            note="The fund's own reported monthly returns are further down this page"
+          />
         </div>
 
         <div className="space-y-4">
@@ -449,6 +457,8 @@ function FundDetailInner() {
                     shownYieldPct={y.shown ? y.pct : null} shownAsOf={y.shown ? y.asOf : null} />
                 )
               })()}
+              {/* The category's other catalog funds + its fee range as a fact (D248). */}
+              <FundCategoryPeers symbol={entry.symbol} />
             </>
           ) : (
             <div className="rounded-card border border-border bg-bg-card p-4">
