@@ -59,16 +59,16 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 424,
-  "outstanding": 419,
+  "total_verified": 425,
+  "outstanding": 420,
   "by_status": {
    "closed": 292,
    "parked": 120,
-   "open": 7,
+   "open": 8,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 122,
+   "remote-dev": 123,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
@@ -77,7 +77,7 @@
   "closed_by_annotation": 292,
   "counts_recomputed_on": "2026-12-05",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 419
+  "total": 420
  },
  "blocking_decisions": [
   {
@@ -18073,6 +18073,33 @@
      "frontend/src/lib/legal/dataMethods.ts"
     ]
    }
+  },
+  {
+   "id": "T-480",
+   "title": "Tag news about legislation before Congress that affects investing — markets, taxes, banks, Social Security (owner request via the ledger workspace)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-08",
+    "by": "owner, on the ledger page's 'Added since the ledger began' workspace (row nkuot7ffe3eaxgvp97wz), then asked for in chat the same day",
+    "why": "Owner (verbatim): \"We need to tag articles and resources that discuss bills that are being voted on by congress that will affect the markets, taxes, banks, social security, and similar topics that the government controls that affects investing.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-456"
+   ],
+   "summary": "What exists: the crypto feed already does half of this — newsRegulatoryImpact.ts maps named bills (GENIUS, CLARITY, MiCA) onto coin feeds, tested — but the equity and macro feeds have NO legislation signal: a tax-bill or Social Security story files under 'macro' at best, a banking bill under 'general'. Proposed shape, on the tokenizedNews.ts precedent (one shared, tested lib/server module answering the question for every route, so feeds cannot disagree): lib/server/legislationNews.ts recognising a story about a bill before Congress from generic congressional patterns (H.R./S. bill numbers, 'Senate passes/votes', 'House bill', committee markup) plus the investing topics the owner names (tax, banking, Social Security, retirement accounts, market structure), and a small hand-kept registry of currently named bills with provenance (the newsRegulatoryImpact / fomcCalendar pattern — compiled date, staleness window). A 'legislation' category joins MarketNewsCategory and the macro feed, checked before the other patterns as tokenization is, with filter chips on both news pages; the crypto feed's per-coin regulatory inference stays as is. Facts only: a story is tagged as being ABOUT legislation, never graded. 'Resources' read as links to the bills themselves would follow the BLS/BEA pattern — congress.gov links hand-kept beside named-bill entries, cited, never fetched, a seeded sourceTerms entry only if ever fetched.",
+   "next_action": "Owner's two scope answers, then build: (1) where it shows beyond the news-page filter chips — a Headlines section or chip strip, or chips only; (2) whether named bills carry a congress.gov link beside tagged stories ('resources'). Neither blocks a default build (chips only, no bill links) if the owner says build as proposed.",
+   "sources": [
+    {
+     "file": "ledger artifact db, collection 'added'",
+     "lines": "row nkuot7ffe3eaxgvp97wz, 2026-12-08",
+     "quote": "tag articles and resources that discuss bills that are being voted on by congress that will affect the markets, taxes, banks, social security"
+    }
+   ]
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
@@ -44261,6 +44288,10 @@
    {
     "on": "2026-12-05",
     "what": "Owner-request pass: T-479 (the seven overview-page additions, D248) filed and closed the day it was approved — five on the crypto Overview tab (compact chart, day range, all-time extremes with dates, market-cap rank, news preview sharing the News tab's request) and two on the fund page (alphabetical category peers, the category's fee range as a fact). Closed 291 -> 292; the seven open items are the counsel- and owner-gated set, unchanged."
+   },
+   {
+    "on": "2026-12-08",
+    "what": "Workspace filing pass: T-480 (tag legislation-before-Congress news, the owner's 2026-12-08 ledger-page row) filed OPEN with the build proposal in its summary and the owner's two scope questions as next_action; the row is marked filed on the page. Open 7 -> 8; nothing closed."
    }
   ]
  }
