@@ -2,7 +2,12 @@
 // route file) because Next.js route files may only export HTTP handlers and
 // route config — a helper export there fails `next build`'s route validation.
 
-export type MacroPillar = 'commodities' | 'currencies' | 'bonds'
+// 'legislation' (T-480) is a pillar an ARTICLE can carry, never one this
+// classifier returns: the macro-news route files a story there only when it
+// matches none of the three content pillars but is about a bill before
+// Congress (lib/server/legislationNews.ts). A farm-bill story that names corn
+// stays in commodities and carries the article's `legislation` flag instead.
+export type MacroPillar = 'commodities' | 'currencies' | 'bonds' | 'legislation'
 
 // A named currency is the strongest signal there is — an FX story about a
 // central bank ("Turkish Lira: rising inflation expectations") is a currency

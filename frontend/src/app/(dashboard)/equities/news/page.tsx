@@ -27,6 +27,7 @@ const SENTIMENT_STYLES = {
 
 const CATEGORY_STYLES: Record<MarketNewsCategory, string> = {
   tokenization: 'text-fuchsia-400 bg-fuchsia-400/10 border-fuchsia-500/20',
+  legislation: 'text-indigo-400 bg-indigo-400/10 border-indigo-500/20',
   earnings: 'text-cyan-400 bg-cyan-400/10 border-cyan-500/20',
   analyst:  'text-violet-400 bg-violet-400/10 border-violet-500/20',
   macro:    'text-amber-400 bg-amber-400/10 border-amber-500/20',
@@ -41,6 +42,7 @@ const CATEGORIES: Array<{ value: MarketNewsCategory | 'all'; label: string }> = 
   { value: 'earnings', label: 'Earnings' },
   { value: 'analyst', label: 'Analyst Actions' },
   { value: 'macro', label: 'Macro & Fed' },
+  { value: 'legislation', label: 'Legislation' },
   { value: 'ma', label: 'M&A' },
   { value: 'dividend', label: 'Dividends & Buybacks' },
   { value: 'market', label: 'Market' },
@@ -49,8 +51,8 @@ const CATEGORIES: Array<{ value: MarketNewsCategory | 'all'; label: string }> = 
 ]
 
 const CATEGORY_LABELS: Record<MarketNewsCategory, string> = {
-  tokenization: 'tokenization', earnings: 'earnings', analyst: 'analyst', macro: 'macro',
-  ma: 'M&A', dividend: 'dividend', market: 'market', general: 'general',
+  tokenization: 'tokenization', legislation: 'legislation', earnings: 'earnings', analyst: 'analyst',
+  macro: 'macro', ma: 'M&A', dividend: 'dividend', market: 'market', general: 'general',
 }
 
 function ArticleCard({ article }: { article: MarketArticle }) {

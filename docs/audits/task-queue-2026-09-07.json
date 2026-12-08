@@ -62,9 +62,9 @@
   "total_verified": 425,
   "outstanding": 420,
   "by_status": {
-   "closed": 292,
+   "closed": 293,
    "parked": 120,
-   "open": 8,
+   "open": 7,
    "blocked": 0
   },
   "by_owner_role": {
@@ -74,8 +74,8 @@
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 292,
-  "counts_recomputed_on": "2026-12-05",
+  "closed_by_annotation": 293,
+  "counts_recomputed_on": "2026-12-08",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
   "total": 420
  },
@@ -18077,7 +18077,7 @@
   {
    "id": "T-480",
    "title": "Tag news about legislation before Congress that affects investing — markets, taxes, banks, Social Security (owner request via the ledger workspace)",
-   "status": "open",
+   "status": "closed",
    "confidence": "high",
    "blocking_decision": null,
    "opened": {
@@ -18092,14 +18092,32 @@
     "T-456"
    ],
    "summary": "What exists: the crypto feed already does half of this — newsRegulatoryImpact.ts maps named bills (GENIUS, CLARITY, MiCA) onto coin feeds, tested — but the equity and macro feeds have NO legislation signal: a tax-bill or Social Security story files under 'macro' at best, a banking bill under 'general'. Proposed shape, on the tokenizedNews.ts precedent (one shared, tested lib/server module answering the question for every route, so feeds cannot disagree): lib/server/legislationNews.ts recognising a story about a bill before Congress from generic congressional patterns (H.R./S. bill numbers, 'Senate passes/votes', 'House bill', committee markup) plus the investing topics the owner names (tax, banking, Social Security, retirement accounts, market structure), and a small hand-kept registry of currently named bills with provenance (the newsRegulatoryImpact / fomcCalendar pattern — compiled date, staleness window). A 'legislation' category joins MarketNewsCategory and the macro feed, checked before the other patterns as tokenization is, with filter chips on both news pages; the crypto feed's per-coin regulatory inference stays as is. Facts only: a story is tagged as being ABOUT legislation, never graded. 'Resources' read as links to the bills themselves would follow the BLS/BEA pattern — congress.gov links hand-kept beside named-bill entries, cited, never fetched, a seeded sourceTerms entry only if ever fetched.",
-   "next_action": "Owner's two scope answers, then build: (1) where it shows beyond the news-page filter chips — a Headlines section or chip strip, or chips only; (2) whether named bills carry a congress.gov link beside tagged stories ('resources'). Neither blocks a default build (chips only, no bill links) if the owner says build as proposed.",
+   "next_action": null,
    "sources": [
     {
      "file": "ledger artifact db, collection 'added'",
      "lines": "row nkuot7ffe3eaxgvp97wz, 2026-12-08",
      "quote": "tag articles and resources that discuss bills that are being voted on by congress that will affect the markets, taxes, banks, social security"
     }
-   ]
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-08",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built with the defaults the owner approved the day it was filed (D249: chips only — no congress.gov links, no Headlines section; both additive later). lib/server/legislationNews.ts is the one shared module (the tokenizedNews split), and legislationNews.test.ts drives its line: a bill before Congress tags (Senate tax bill, H.R. 3633, S.1582, Social Security reform bill, debt ceiling, government shutdown, GENIUS/SECURE 2.0), while the Fed, a confirmation, a hearing with no bill, a court ruling, agency rulemaking, 'U.S. 30-year', '1 hr 45', Bill Gross before Congress and 'your tax bill' do not. Equity feed: 'legislation' joins MarketNewsCategory, checked after tokenization and before the patterns, with a chip on /equities/news — the category-vocabulary guard in tokenizedNews.test.ts reads the union and the chip list from source and binds them. Macro feed: a bill story is a fourth reason to keep an article — it files under a 'legislation' pillar only when no content pillar claims it, carries a legislation flag whichever pillar holds it, the page chip and ?pillar=legislation read the flag, and the balanced merge guarantees the pillar its slots; the get_macro_news agent tool takes the pillar. The named-bill registry is hand-kept with a dated comment and no staleness clock, the newsRegulatoryImpact posture (classifier inputs, not displayed figures); the crypto feed's per-coin regulatory inference stays as it was.",
+    "evidence": [
+     "frontend/src/lib/server/legislationNews.ts",
+     "frontend/src/lib/server/__tests__/legislationNews.test.ts",
+     "frontend/src/app/live-data/market-news/route.ts",
+     "frontend/src/app/live-data/macro-news/route.ts",
+     "frontend/src/lib/server/macroPillar.ts",
+     "frontend/src/app/(dashboard)/equities/news/page.tsx",
+     "frontend/src/app/(dashboard)/macro/news/MacroNewsClient.tsx",
+     "frontend/src/lib/agents/tools.ts",
+     "docs/decisions/2026-12-08-owner-decisions.md"
+    ]
+   }
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
