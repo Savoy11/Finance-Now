@@ -5,7 +5,7 @@ change the registry and regenerate. This is the "where does the data come from" 
 `DATA-AVAILABILITY.md` (which tracks whether each surface is live). The same registry powers the
 in-app **/data-sources** page and the per-page provenance badges, so the app and the docs never diverge._
 
-_Last generated: **2026-12-05**_
+_Last generated: **2026-12-09**_
 
 ## Legend
 
@@ -136,6 +136,7 @@ Provider tags: `key` = needs an API key · `paid` = needs a paid plan · untagge
 | Treasury yield history and expected inflation | Live | [U.S. Treasury](https://home.treasury.gov) `home.treasury.gov` | 4h revalidate (current year); 1 day (earlier years) | `/live-data/treasury-yield-history` |
 | Treasury yield gaps over time (2s10s, 3m10y) | Live | [U.S. Treasury](https://home.treasury.gov) `home.treasury.gov` | 4h revalidate (current year); 1 day (earlier years) | `/live-data/treasury-spread-history` |
 | Macro news (commodities/bonds/FX) | Live | OilPrice RSS `oilprice.com`<br>FXStreet RSS `www.fxstreet.com`<br>CNBC RSS `search.cnbc.com` | — | `/live-data/macro-news` |
+| Bills moving through Congress | Live | [Congress.gov RSS (Library of Congress)](https://www.congress.gov/rss) `www.congress.gov` | 30m revalidate | `/live-data/congress-bills` |
 | Futures term structure (forward curve) | Not available | None — no reachable source quotes dated contract months | — | `/live-data/futures-curve` |
 | Commodity / FX / rate quotes + charts | Key-gated | [FMP](https://site.financialmodelingprep.com/developer/docs) `financialmodelingprep.com` _(key)_<br>[Finnhub](https://finnhub.io/docs/api) `finnhub.io` _(key)_<br>[Twelve Data](https://twelvedata.com/docs) `api.twelvedata.com` _(key)_<br>[Tiingo](https://www.tiingo.com/documentation/general/overview) `api.tiingo.com` _(key)_<br>[Alpha Vantage](https://www.alphavantage.co/documentation/) `www.alphavantage.co` _(key)_ | — | `/live-data/security-quotes · security-chart · security-ohlcv` |
 
@@ -147,6 +148,7 @@ Provider tags: `key` = needs an API key · `paid` = needs a paid plan · untagge
 - **Treasury yield history and expected inflation** — One maturity’s daily history from the official par curve, one file per calendar year, with the real yield and expected inflation (ordinary minus real yield, same day) at 5Y, 7Y, 10Y, 20Y and 30Y (T-446).
 - **Treasury yield gaps over time (2s10s, 3m10y)** — The 10-year minus 2-year and minus 3-month yields from the same yearly par curve files as the yield history, each stretch below zero dated from the daily readings, reading earlier years (up to ten) until each gap’s most recent stretch below zero is dated (T-464).
 - **Macro news (commodities/bonds/FX)** — Keyless RSS feeds from the publishers above, with a content-first pillar classifier. MarketWatch’s feed was removed on terms on 2026-09-20 (Dow Jones ToU §9.4.1), and Investing.com’s three on 2026-10-17 (its Limitations on Use (c), owner decision D133).
+- **Bills moving through Congress** — Congress.gov’s own public feeds (T-481, D250): bills presented to the President, bills on the House and Senate floor, and the week’s most-viewed bills. Bill events with links, not news articles — the news routes’ legislation tagging (T-480) is a separate, text-only classifier. Each bill links to its congress.gov page and every surface names Congress.gov.
 - **Futures term structure (forward curve)** — Dated contract months (CLZ26.NYM style) priced through Yahoo’s v8 chart API, verified 9/9 across NYMEX/COMEX/CBOT by the P2-O1 audit (2026-08-05). Yahoo was withdrawn on terms grounds 2026-08-06 and nothing else the app can reach quotes a dated month — FMP/Tiingo/Finnhub/Twelve Data/Alpha Vantage carry continuous front-months at best, exchange settlement files are licensed. The route resolves the contract months and returns ok:false with the reason; the card states it on-page. Front-month prices are unaffected.
 - **Commodity / FX / rate quotes + charts** — FUTURES and FX PAIRS still price through the equity quote/chart routes (no separate plumbing). The four YIELD INDICES no longer do: since D3 (2026-09-03) ^IRX/^FVX/^TNX/^TYX read the official treasury.gov par curve via lib/data/ratesFromCurve.ts — keyless, plain percent, published daily — after a probe found no free provider quotes them at all (FMP paywalls, Finnhub empty, Twelve Data 404, Alpha Vantage empty, Tiingo has no index space). ⚠ Of what remains, this is still the surface the Yahoo removal hit hardest: GC=F and EURUSD=X were quoted keylessly and are NOT covered by Tiingo, so coverage depends on the keyed provider you configure and is expected to be partial. Catalogs carry no reference prices, so anything unpriced renders an honest dash rather than a stale number. The FX converter and Treasury yield curve are keyless and unaffected. Reference/fallback data: `lib/data/commodityCatalog.ts`, `lib/data/currencyCatalog.ts`, `lib/data/ratesCatalog.ts`.
 
@@ -171,4 +173,4 @@ Provider tags: `key` = needs an API key · `paid` = needs a paid plan · untagge
 
 ---
 
-_64 surfaces catalogued. Regenerate with `npm run data-sources`; verify against the route code with `npm run data-sources -- --verify`._
+_65 surfaces catalogued. Regenerate with `npm run data-sources`; verify against the route code with `npm run data-sources -- --verify`._
