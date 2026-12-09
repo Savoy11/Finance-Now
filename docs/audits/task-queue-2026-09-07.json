@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 424,
-  "outstanding": 419,
+  "total_verified": 425,
+  "outstanding": 422,
   "by_status": {
-   "closed": 292,
+   "closed": 294,
    "parked": 120,
-   "open": 7,
+   "open": 8,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 122,
+   "remote-dev": 125,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 292,
-  "counts_recomputed_on": "2026-12-05",
+  "closed_by_annotation": 294,
+  "counts_recomputed_on": "2026-12-09",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 419
+  "total": 422
  },
  "blocking_decisions": [
   {
@@ -18073,6 +18073,127 @@
      "frontend/src/lib/legal/dataMethods.ts"
     ]
    }
+  },
+  {
+   "id": "T-480",
+   "title": "Tag news about legislation before Congress that affects investing — markets, taxes, banks, Social Security (owner request via the ledger workspace)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-08",
+    "by": "owner, on the ledger page's 'Added since the ledger began' workspace (row nkuot7ffe3eaxgvp97wz), then asked for in chat the same day",
+    "why": "Owner (verbatim): \"We need to tag articles and resources that discuss bills that are being voted on by congress that will affect the markets, taxes, banks, social security, and similar topics that the government controls that affects investing.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-456"
+   ],
+   "summary": "What exists: the crypto feed already does half of this — newsRegulatoryImpact.ts maps named bills (GENIUS, CLARITY, MiCA) onto coin feeds, tested — but the equity and macro feeds have NO legislation signal: a tax-bill or Social Security story files under 'macro' at best, a banking bill under 'general'. Proposed shape, on the tokenizedNews.ts precedent (one shared, tested lib/server module answering the question for every route, so feeds cannot disagree): lib/server/legislationNews.ts recognising a story about a bill before Congress from generic congressional patterns (H.R./S. bill numbers, 'Senate passes/votes', 'House bill', committee markup) plus the investing topics the owner names (tax, banking, Social Security, retirement accounts, market structure), and a small hand-kept registry of currently named bills with provenance (the newsRegulatoryImpact / fomcCalendar pattern — compiled date, staleness window). A 'legislation' category joins MarketNewsCategory and the macro feed, checked before the other patterns as tokenization is, with filter chips on both news pages; the crypto feed's per-coin regulatory inference stays as is. Facts only: a story is tagged as being ABOUT legislation, never graded. 'Resources' read as links to the bills themselves would follow the BLS/BEA pattern — congress.gov links hand-kept beside named-bill entries, cited, never fetched, a seeded sourceTerms entry only if ever fetched.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "ledger artifact db, collection 'added'",
+     "lines": "row nkuot7ffe3eaxgvp97wz, 2026-12-08",
+     "quote": "tag articles and resources that discuss bills that are being voted on by congress that will affect the markets, taxes, banks, social security"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-08",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built with the defaults the owner approved the day it was filed (D249: chips only — no congress.gov links, no Headlines section; both additive later). lib/server/legislationNews.ts is the one shared module (the tokenizedNews split), and legislationNews.test.ts drives its line: a bill before Congress tags (Senate tax bill, H.R. 3633, S.1582, Social Security reform bill, debt ceiling, government shutdown, GENIUS/SECURE 2.0), while the Fed, a confirmation, a hearing with no bill, a court ruling, agency rulemaking, 'U.S. 30-year', '1 hr 45', Bill Gross before Congress and 'your tax bill' do not. Equity feed: 'legislation' joins MarketNewsCategory, checked after tokenization and before the patterns, with a chip on /equities/news — the category-vocabulary guard in tokenizedNews.test.ts reads the union and the chip list from source and binds them. Macro feed: a bill story is a fourth reason to keep an article — it files under a 'legislation' pillar only when no content pillar claims it, carries a legislation flag whichever pillar holds it, the page chip and ?pillar=legislation read the flag, and the balanced merge guarantees the pillar its slots; the get_macro_news agent tool takes the pillar. The named-bill registry is hand-kept with a dated comment and no staleness clock, the newsRegulatoryImpact posture (classifier inputs, not displayed figures); the crypto feed's per-coin regulatory inference stays as it was.",
+    "evidence": [
+     "frontend/src/lib/server/legislationNews.ts",
+     "frontend/src/lib/server/__tests__/legislationNews.test.ts",
+     "frontend/src/app/live-data/market-news/route.ts",
+     "frontend/src/app/live-data/macro-news/route.ts",
+     "frontend/src/lib/server/macroPillar.ts",
+     "frontend/src/app/(dashboard)/equities/news/page.tsx",
+     "frontend/src/app/(dashboard)/macro/news/MacroNewsClient.tsx",
+     "frontend/src/lib/agents/tools.ts",
+     "docs/decisions/2026-12-08-owner-decisions.md"
+    ]
+   }
+  },
+  {
+   "id": "T-481",
+   "title": "Build in the Congress.gov sources — bills moving through Congress on the Macro pages (owner request)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-09",
+    "by": "owner, in chat, choosing from the 2026-12-08 government-news scout (Congress.gov RSS/API, GovInfo, Federal Register API, agency feeds; GovTrack ruled out by its announced shutdown)",
+    "why": "Owner (verbatim): \"Lets at least get the congress.gov sources built in; I want users to understand how the government is affecting the markets so they can make educated decisions.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-480",
+    "T-482"
+   ],
+   "summary": "From the scout: Congress.gov (Library of Congress) publishes keyless public RSS feeds — bills presented to the President, bills on the House and Senate floor, most-viewed bills — all probed answering from the cloud container on 2026-12-08. These are bill EVENTS with links, not news articles, so they feed a card beside the T-480 legislation tagging, never the news lists. Federal legislative information is public domain (17 U.S.C. §105); robots.txt allows general agents outside the search paths with a 2-second crawl delay, and its named AI-crawler bans do not cover this app's agent. New host, so a sourceTerms.ts entry plus dataSources.ts registration before anything fetches it, seeded until the owner reads the terms (the site's own help/legal pages answer a browser check to scripts, so that read is owed in the owner's browser). The Congress.gov API (free key, 5,000 req/hr) is NOT taken: the feeds carry what the card needs with no key to manage.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-09-owner-decisions.md",
+     "lines": "D250",
+     "quote": "Lets at least get the congress.gov sources built in"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-09",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built the day it was asked for (D250). /live-data/congress-bills reads the four feeds keyless, parsed in lib/server/congressBills.ts (pure, fixture-tested against the live feeds as served 2026-12-08), independent fetches under Promise.allSettled so one feed failing never takes the others down; an empty Senate floor feed is the feed's real answer (ok, zero bills), and no per-bill date is ever invented — the House floor feed dates its bills, the presented feed dates nothing, and the channel date is read with every item stripped first so a stale feed is never stamped fresh. CongressBillsCard (\"In Congress\") renders it on the Macro news page (full, beside the T-480 Legislation chip) and the Macro overview (compact): facts and links only, each bill linking to its congress.gov page, with \"What's listed, not what it means for any investment\" on the card — the owner's reading of government effects belongs to T-482, under the RP-3 line. Registered in dataSources.ts (host www.congress.gov) and sourceTerms.ts (approved/seeded, read from a cloud session 2026-12-09, the owner's browser read still owed); the audit harness calls the route, counting reachable feeds rather than bills since an empty feed is an answer. Verified end-to-end against the live site: all four feeds parsed (8 on the President's desk, 24 on the House floor, Senate honestly empty, 10 most-viewed). Guarded by congressBills.test.ts (parsers + wiring pins); full suite, tsc, eslint and the production build green.",
+    "evidence": [
+     "frontend/src/lib/server/congressBills.ts",
+     "frontend/src/lib/server/__tests__/congressBills.test.ts",
+     "frontend/src/app/live-data/congress-bills/route.ts",
+     "frontend/src/components/markets/CongressBillsCard.tsx",
+     "frontend/src/app/(dashboard)/macro/page.tsx",
+     "frontend/src/app/(dashboard)/macro/news/MacroNewsClient.tsx",
+     "frontend/src/lib/data/dataSources.ts",
+     "frontend/src/lib/server/sourceTerms.ts",
+     "frontend/scripts/test-live-data.mjs",
+     "docs/decisions/2026-12-09-owner-decisions.md"
+    ]
+   }
+  },
+  {
+   "id": "T-482",
+   "title": "Retool the analysis agents to consider the government's effects on finance (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-09",
+    "by": "owner, in chat, in the same message that asked for T-481",
+    "why": "Owner (verbatim): \"At some point we will need to retool the analysis agents to consider the governments affects on finance.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "T-481",
+    "T-480",
+    "T-456"
+   ],
+   "summary": "What exists: 11 agents; the macro agents hold 7 tools including get_economic_calendar (Fed meetings, CPI/jobs/GDP/PCE dates) and get_macro_news, whose legislation pillar (T-480) already surfaces bill stories; the new /live-data/congress-bills route (T-481) is UI-only — no agent reads it. The likely shape, to be proposed with defaults before building: a get_congress_bills tool over the T-481 route (what is on the President's desk and each chamber's floor, with links); prompt work so the research and screener agents weigh fiscal and legislative context where the data supports it; and possibly the other scouted official sources (Federal Register API — agency rulemaking, keyless, public domain; GovInfo), each needing its own sourceTerms/dataSources entry and an owner decision before any fetch. The line that holds whatever ships: agents explain what the government is doing and what it touches, sourced from the app's own routes — never a recommendation (RP-3), and judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes).",
+   "next_action": "Propose a scope with defaults for the owner: which agents change, whether get_congress_bills joins the macro (or all) toolsets, whether the Federal Register API joins as a source, and the prompt changes — then build on the owner's word and judge with npm run agent-eval.",
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-09-owner-decisions.md",
+     "lines": "D250",
+     "quote": "At some point we will need to retool the analysis agents to consider the governments affects on finance"
+    }
+   ]
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
@@ -44261,6 +44382,10 @@
    {
     "on": "2026-12-05",
     "what": "Owner-request pass: T-479 (the seven overview-page additions, D248) filed and closed the day it was approved — five on the crypto Overview tab (compact chart, day range, all-time extremes with dates, market-cap rank, news preview sharing the News tab's request) and two on the fund page (alphabetical category peers, the category's fee range as a fact). Closed 291 -> 292; the seven open items are the counsel- and owner-gated set, unchanged."
+   },
+   {
+    "on": "2026-12-08",
+    "what": "Workspace filing pass: T-480 (tag legislation-before-Congress news, the owner's 2026-12-08 ledger-page row) filed OPEN with the build proposal in its summary and the owner's two scope questions as next_action; the row is marked filed on the page. Open 7 -> 8; nothing closed."
    }
   ]
  }

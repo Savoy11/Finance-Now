@@ -500,11 +500,11 @@ const TOOL_REGISTRY: RegisteredTool[] = [
     market: 'macro',
     tool: {
       name: 'get_macro_news',
-      description: 'Get recent macro-market news classified into pillars — commodities, currencies, bonds — with sentiment and detected instruments. Use for "what is moving oil/FX/rates" questions.',
+      description: 'Get recent macro-market news classified into pillars — commodities, currencies, bonds, legislation (bills before Congress) — with sentiment and detected instruments. Use for "what is moving oil/FX/rates" or "what is Congress voting on" questions.',
       input_schema: {
         type: 'object',
         properties: {
-          pillar: { type: 'string', enum: ['commodities', 'currencies', 'bonds'], description: 'Optional: one pillar only' },
+          pillar: { type: 'string', enum: ['commodities', 'currencies', 'bonds', 'legislation'], description: 'Optional: one pillar only; legislation returns every story about a bill, whichever pillar holds it' },
           limit: { type: 'number', description: 'Max articles (default 10, max 25)' },
         },
       },

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { summaryPermitted } from '@/lib/server/sourceTerms'
 import { detectSymbols, requestedMatcher } from '@/lib/server/marketNewsSymbols'
 import { isTokenizedSecuritiesStory } from '@/lib/server/tokenizedNews'
+import { isLegislationStory } from '@/lib/server/legislationNews'
 import { FUND_CATALOG } from '@/lib/data/fundCatalog'
 import { getEquityProviders, getProviderKey, recordProviderFetch, type AnyActiveProvider } from '@/lib/api/live/providers'
 import { fetchMarketauxNews } from '@/lib/server/marketauxNews'
@@ -26,7 +27,7 @@ export const dynamic = 'force-dynamic'
 export type MarketSentiment = 'positive' | 'negative' | 'neutral'
 
 export type MarketNewsCategory =
-  | 'tokenization' | 'earnings' | 'analyst' | 'macro' | 'ma' | 'dividend' | 'market' | 'general'
+  | 'tokenization' | 'legislation' | 'earnings' | 'analyst' | 'macro' | 'ma' | 'dividend' | 'market' | 'general'
 
 export interface MarketArticle {
   id: string
@@ -132,6 +133,9 @@ function classifyCategory(text: string): MarketNewsCategory {
   // Tokenized securities first, as on the crypto feed: a story about a share's
   // second form belongs together whatever else it mentions (TS-13).
   if (isTokenizedSecuritiesStory(text)) return 'tokenization'
+  // Then bills before Congress (T-480), ahead of the patterns: a tax-bill
+  // story matches the `macro` pattern too, and the bill is what it is about.
+  if (isLegislationStory(text)) return 'legislation'
   for (const [category, pattern] of CATEGORY_PATTERNS) {
     if (pattern.test(text)) return category
   }

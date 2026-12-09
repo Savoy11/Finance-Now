@@ -5,21 +5,29 @@ import { getMacroProviders, recordProviderFetch, type AnyActiveProvider } from '
 import { fetchCustomUrl, findArray, pickDate, pickString, type ActiveCustom } from '@/lib/server/customFeeds'
 import { parseFeedItems } from '@/lib/server/feedParse'
 
-// Macro Markets news — commodities, currencies, and bonds/rates ONLY.
-//   GET /live-data/macro-news                    → all three pillars merged
+// Macro Markets news — commodities, currencies, bonds/rates, and bills
+// before Congress (T-480) ONLY.
+//   GET /live-data/macro-news                    → all pillars merged
 //   GET /live-data/macro-news?pillar=commodities → one pillar
+//   GET /live-data/macro-news?pillar=legislation → every story about a bill,
+//                                                  whichever pillar holds it
 //   GET /live-data/macro-news?limit=30
 //
 // Mirrors the market-news route pattern (parallel keyless RSS via
 // Promise.allSettled, keyword sentiment). Feeds were probed live 2026-07-21.
 // Classification is content-first: an article's own text decides its pillar,
 // falling back to the feed's default; articles from general feeds that match
-// no pillar are DROPPED — this route never serves off-topic filler.
+// no pillar are DROPPED — this route never serves off-topic filler. Since
+// T-480 a story about a bill before Congress (legislationNews.ts) is a fourth
+// reason to keep one: it files under 'legislation' when no content pillar
+// claims it, and every bill story carries the `legislation` flag either way,
+// which is what the page's Legislation chip filters on.
 //
 // Registry-driven: each feed below is a `market: 'macro'` provider row, so
 // the Integrations page can toggle sources and shows per-feed utilization.
 
 import { classifyPillar, type MacroPillar } from '@/lib/server/macroPillar'
+import { isLegislationStory } from '@/lib/server/legislationNews'
 import { EXTERNAL_FETCH_TIMEOUT_MS } from '@/lib/server/fetchBudget'
 
 export const dynamic = 'force-dynamic'
@@ -41,6 +49,8 @@ export interface MacroNewsArticle {
   summary: string
   sentiment: MacroSentiment
   pillar: MacroPillar
+  /** About a bill before Congress (T-480) — set whichever pillar holds it. */
+  legislation: boolean
   /** Catalog instruments detected in the text, linked to their detail pages. */
   related: MacroRelated[]
   /** Published within the last hour. */
@@ -201,7 +211,12 @@ export async function GET(request: NextRequest) {
     for (const raw of r.value) {
       if (now - new Date(raw.publishedAt).getTime() > MAX_AGE_MS) continue
       const text = `${raw.title} ${raw.summary}`
-      const pillar = classifyPillar(text, tasks[i].defaultPillar)
+      const legislation = isLegislationStory(text)
+      // A bill story keeps its content pillar when it has one (a farm-bill
+      // story that names corn is still a commodities story); 'legislation' is
+      // the pillar only when nothing else claims it, so bills about taxes or
+      // Social Security are no longer dropped as off-topic (T-480).
+      const pillar = classifyPillar(text, tasks[i].defaultPillar) ?? (legislation ? ('legislation' as const) : null)
       if (!pillar) continue // article about no pillar — drop
       // Dedupe near-identical stories syndicated across feeds.
       const titleKey = raw.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80)
@@ -211,6 +226,7 @@ export async function GET(request: NextRequest) {
         ...raw,
         sentiment: scoreSentiment(text),
         pillar,
+        legislation,
         related: detectRelated(text),
         isBreaking: now - new Date(raw.publishedAt).getTime() < 3_600_000,
       })
@@ -220,7 +236,11 @@ export async function GET(request: NextRequest) {
   articles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
   let filtered: MacroNewsArticle[]
-  if (pillarParam) {
+  if (pillarParam === 'legislation') {
+    // The legislation view is the FLAG, not the pillar: a bill story filed
+    // under commodities belongs in it too.
+    filtered = articles.filter((a) => a.legislation).slice(0, limit)
+  } else if (pillarParam) {
     filtered = articles.filter((a) => a.pillar === pillarParam).slice(0, limit)
   } else {
     // Balanced merge: pure date order lets one prolific FX feed crowd the
@@ -228,7 +248,7 @@ export async function GET(request: NextRequest) {
     // guaranteed up to a quarter of the slots first; date order fills the rest.
     const floor = Math.floor(limit / 4)
     const taken = new Set<string>()
-    for (const p of ['commodities', 'currencies', 'bonds'] as MacroPillar[]) {
+    for (const p of ['commodities', 'currencies', 'bonds', 'legislation'] as MacroPillar[]) {
       for (const a of articles.filter((x) => x.pillar === p).slice(0, floor)) taken.add(a.id)
     }
     for (const a of articles) {

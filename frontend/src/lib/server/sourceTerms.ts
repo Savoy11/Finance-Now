@@ -1056,6 +1056,23 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     confidence: 'high',
   },
   {
+    // READ 2026-12-09 (T-481, D250) from a cloud session, so `seeded` until the owner marks it read:
+    // the Library of Congress legal page (loc.gov/legal) and congress.gov's robots.txt. congress.gov's
+    // own help and legal pages answer a browser check to scripts ("Just a moment…"), so they could not
+    // be opened here — read them in the owner's browser before ratifying.
+    // FETCHED AT RUNTIME: the four public RSS feeds under congress.gov/rss (bills presented to the
+    // President, the House and Senate floor, most-viewed bills) feed /live-data/congress-bills.
+    domain: 'congress.gov',
+    name: 'Congress.gov (Library of Congress)',
+    verdict: 'approved',
+    termsUrl: 'https://www.loc.gov/legal/',
+    finding:
+      'Public RSS feeds the Library of Congress publishes for syndication, carrying federal legislative information — bill numbers, titles, statuses and links — which as work of the United States government is not subject to copyright (17 U.S.C. §105; the LOC legal page\'s rights caveat concerns digitized collection items, not legislative data). robots.txt, read 2026-12-09, allows general agents outside the search paths with a 2-second crawl delay (the app reads only /rss/, four small cached feeds every half hour) and bars a list of named AI crawlers that does not cover this app\'s agent. Every surface names Congress.gov and links each bill to its own congress.gov page. The site\'s help and legal pages answer a browser check to scripts and are still to be read in the owner\'s browser.',
+    reviewedAt: '2026-12-09',
+    review: 'seeded',
+    confidence: 'medium',
+  },
+  {
     // READ 2026-11-07 (T-445, D203) from this cloud session, not the owner's machine, so `seeded`
     // until the owner marks it read: the Disclaimer & Copyright page (verbatim) and the euro
     // reference rates page, plus the "Framework for the euro foreign exchange reference rates"

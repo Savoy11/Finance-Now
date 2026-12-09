@@ -561,6 +561,15 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'Keyless RSS feeds from the publishers above, with a content-first pillar classifier. MarketWatch’s feed was removed on terms on 2026-09-20 (Dow Jones ToU §9.4.1), and Investing.com’s three on 2026-10-17 (its Limitations on Use (c), owner decision D133).',
   },
   {
+    id: 'congress-bills', surface: 'Bills moving through Congress', module: 'macro',
+    route: '/live-data/congress-bills', status: 'live',
+    providers: [
+      { name: 'Congress.gov RSS (Library of Congress)', host: 'www.congress.gov', url: 'https://www.congress.gov/rss', role: 'primary', auth: 'none' },
+    ],
+    cadence: '30m revalidate',
+    notes: 'Congress.gov’s own public feeds (T-481, D250): bills presented to the President, bills on the House and Senate floor, and the week’s most-viewed bills. Bill events with links, not news articles — the news routes’ legislation tagging (T-480) is a separate, text-only classifier. Each bill links to its congress.gov page and every surface names Congress.gov.',
+  },
+  {
     id: 'futures-curve', surface: 'Futures term structure (forward curve)', module: 'macro',
     route: '/live-data/futures-curve', status: 'unavailable',
     providers: [{ name: 'None — no reachable source quotes dated contract months', role: 'primary', auth: 'none' }],
