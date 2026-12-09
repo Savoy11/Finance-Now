@@ -7,6 +7,7 @@ import { clsx } from 'clsx'
 import { Banknote, Gem, Landmark, Newspaper, Percent, RefreshCw, TrendingDown, TrendingUp, Zap } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SourceLine } from '@/components/ui/SourceLine'
+import { CongressBillsCard } from '@/components/markets/CongressBillsCard'
 import { timeAgo } from '@/lib/utils/format'
 import { STALE_TIME_MEDIUM } from '@/lib/constants'
 import type { MacroNewsArticle, MacroNewsResponse, MacroPillar, MacroSentiment } from '@/app/live-data/macro-news/route'
@@ -171,6 +172,10 @@ export function MacroNewsClient() {
           )}
         </div>
       )}
+
+      {/* Bills moving through Congress, from Congress.gov's own feeds (T-481) —
+          bill EVENTS beside the bill STORIES the Legislation chip filters. */}
+      <CongressBillsCard />
 
       <p className="text-[11px] text-text-muted text-center leading-relaxed">
         Sources: OilPrice, FXStreet, CNBC — all keyless RSS. Sentiment is keyword-based and
