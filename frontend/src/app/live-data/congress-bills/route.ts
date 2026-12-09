@@ -5,6 +5,7 @@ import {
   parseMostViewed,
   type CongressBill,
 } from '@/lib/server/congressBills'
+import { EXTERNAL_FETCH_TIMEOUT_MS } from '@/lib/server/fetchBudget'
 
 // Bills moving through Congress (T-481, D250): Congress.gov's own RSS feeds,
 // keyless, parsed in lib/server/congressBills.ts. The four feeds are
@@ -45,7 +46,11 @@ const HEADERS = {
 }
 
 async function fetchXml(url: string): Promise<string> {
-  const res = await fetch(url, { headers: HEADERS, next: { revalidate: 1800 } })
+  const res = await fetch(url, {
+    headers: HEADERS,
+    next: { revalidate: 1800 },
+    signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS),
+  })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.text()
 }
