@@ -58,8 +58,14 @@ export type ToolMarket = 'crypto' | 'equities' | 'macro'
 export type ToolSet = 'crypto' | 'equities' | 'macro' | 'all'
 
 interface RegisteredTool {
-  market: ToolMarket
+  /** One market, or several when the tool serves more than one module's agents (get_congress_bills, D252). */
+  market: ToolMarket | readonly ToolMarket[]
   tool: Anthropic.Tool
+}
+
+/** Whether a registry row belongs to a toolset. */
+function inMarket(row: RegisteredTool, toolset: ToolMarket): boolean {
+  return Array.isArray(row.market) ? row.market.includes(toolset) : row.market === toolset
 }
 
 const TOOL_REGISTRY: RegisteredTool[] = [
@@ -521,6 +527,33 @@ const TOOL_REGISTRY: RegisteredTool[] = [
       },
     },
   },
+  {
+    // T-482 (D252, 2026-12-09): bills moving through Congress, from the app's own
+    // /live-data/congress-bills route (T-481, Congress.gov's keyless feeds). The
+    // first tool offered to TWO toolsets — a bill reaches sectors and companies
+    // as well as rates, so the equity agents hold it beside the macro ones (the
+    // owner's choice). Facts and links only: an agent explains what a bill
+    // touches, never what to do about it (RP-3).
+    market: ['macro', 'equities'],
+    tool: {
+      name: 'get_congress_bills',
+      description:
+        "Get the bills moving through the US Congress right now, from Congress.gov's own feeds via the app: bills presented to the President (awaiting signature or veto), bills on the House and Senate floor today, and the week's most-viewed bills — each with its number, title and congress.gov link. Use for \"what is Congress about to pass\", \"what is on the President's desk\", or to check whether a policy-driven move has a bill behind it. These are bill EVENTS (where each bill stands), not news stories — get_macro_news with pillar=legislation has the stories. State factually what a bill touches and link its page; never say what it means for any investment.",
+      input_schema: { type: 'object', properties: {} },
+    },
+  },
+]
+
+/**
+ * The caveats get_congress_bills returns BESIDE its figures (the D136 lesson:
+ * a tool hands over everything an agent needs to report honestly, because an
+ * agent quotes the only context it is shown). Pinned by congressBillsTool.test.ts.
+ */
+export const CONGRESS_BILLS_TOOL_NOTES: readonly string[] = [
+  'These are bill EVENTS — where each bill stands — not news stories; get_macro_news with pillar=legislation has the stories.',
+  'A date appears only where the feed states one; a missing date means Congress.gov published none, never that the action is recent or old.',
+  'An empty feed that answered is a real answer: that chamber listed no bills. Only a feed marked ok:false says nothing.',
+  'State what a bill touches and link its congress.gov page; never what it means for any investment.',
 ]
 
 /**
@@ -539,7 +572,7 @@ export const AGENT_TOOLS: Anthropic.Tool[] = OFFERED_TOOLS.map((r) => r.tool)
 /** Tool definitions exposed to an agent, filtered by its toolset. */
 export function toolsForAgent(toolset: ToolSet = 'crypto'): Anthropic.Tool[] {
   if (toolset === 'all') return AGENT_TOOLS
-  return OFFERED_TOOLS.filter((r) => r.market === toolset).map((r) => r.tool)
+  return OFFERED_TOOLS.filter((r) => inMarket(r, toolset)).map((r) => r.tool)
 }
 
 // ─── Executor ───────────────────────────────────────────────────────────────
@@ -1621,6 +1654,43 @@ async function execute(
           url: a.url,
         }))
         return { count: articles.length, articles }
+      }
+      case 'get_congress_bills': {
+        type Bill = { number: string; title: string; url: string; congress: number | null; actedOn: string | null }
+        const data = (await get('/live-data/congress-bills')) as {
+          ok?: boolean
+          sections?: { id: string; ok: boolean; asOf: string | null; bills: Bill[] }[]
+          mostViewed?: { ok: boolean; weekOf: string | null; bills: Bill[] }
+          source?: string
+        }
+        if (!data.ok) {
+          return { error: 'No Congress.gov feed could be read just now — say so rather than guessing what is before Congress.' }
+        }
+        const STAGE_NAMES: Record<string, string> = {
+          presented: 'Presented to the President (awaiting signature or veto)',
+          'house-floor': 'On the House floor today',
+          'senate-floor': 'On the Senate floor today',
+        }
+        const bill = (b: Bill) => ({ number: b.number, title: b.title, congress: b.congress, actedOn: b.actedOn, url: b.url })
+        const sections = (data.sections ?? []).map((s) => ({
+          stage: STAGE_NAMES[s.id] ?? s.id,
+          ok: s.ok,
+          asOf: s.asOf,
+          bills: s.bills.map(bill),
+          ...(s.ok && s.bills.length === 0
+            ? { note: 'The feed answered with no bills: the chamber listed none, a real answer rather than a failure.' }
+            : {}),
+          ...(!s.ok ? { note: 'This feed could not be read; its emptiness says nothing about the chamber.' } : {}),
+        }))
+        const mv = data.mostViewed
+        return {
+          sections,
+          mostViewed: mv
+            ? { ok: mv.ok, weekOf: mv.weekOf, bills: mv.bills.map(bill), ...(mv.ok ? {} : { note: 'This feed could not be read.' }) }
+            : undefined,
+          source: data.source ?? 'Congress.gov (Library of Congress)',
+          notes: CONGRESS_BILLS_TOOL_NOTES,
+        }
       }
       default:
         return { error: `Unknown tool: ${name}` }
