@@ -126,7 +126,7 @@ frontend/src/
 │   │                               #   so bookmarks land. This row said "page
 │   │                               #   retained" until 2026-09-22; what is actually
 │   │                               #   retained is an empty directory, nothing else.
-│   └── live-data/                  # Server-side API proxy routes (no API keys exposed) — 68 routes
+│   └── live-data/                  # Server-side API proxy routes (no API keys exposed) — 69 routes
 │       ├── markets/route.ts        # CoinGecko price data
 │       ├── news/route.ts           # Multi-provider crypto news (RSS + JSON feeds)
 │       ├── social/route.ts         # Social sentiment data
