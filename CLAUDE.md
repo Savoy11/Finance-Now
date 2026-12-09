@@ -2565,6 +2565,15 @@ moves past the affected version on its own. The same pass merged openai 7, undic
 (postgres 4 checked against a real database first) and left `@types/node` at the Node major the app
 runs: `.github/dependabot.yml` ignores its majors, to be moved up with the runtime by hand.
 
+**A third security override landed 2026-12-09 (owner-directed):** `"glob": "^14.0.6"` moves the
+repo's one glob copy past GHSA-c6wh-w8c3-cv3g (moderate, Dependabot #79). That copy sits under the
+SARIF formatter's bundled ESLint 8 → rimraf 3 chain — development-only dead code, never executed,
+since the project runs ESLint 10 and the formatter is only loaded as a `--format` module. The
+formatter was verified producing valid SARIF after the override. rimraf 3 calls glob 7's callback
+API, which glob 14 no longer has, so if that chain ever comes alive the override must go with it.
+⚠ A version-scoped key (`"glob@^7"`) did NOT match this transitive dep — npm kept 7.2.3 — which is
+why this one is unscoped, unlike minimatch's.
+
 ---
 
 ## Counts and lists in copy: derive them, never type them
