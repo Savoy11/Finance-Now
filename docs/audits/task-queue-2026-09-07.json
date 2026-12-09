@@ -62,9 +62,9 @@
   "total_verified": 427,
   "outstanding": 424,
   "by_status": {
-   "closed": 295,
+   "closed": 296,
    "parked": 120,
-   "open": 9,
+   "open": 8,
    "blocked": 0
   },
   "by_owner_role": {
@@ -74,7 +74,7 @@
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 295,
+  "closed_by_annotation": 296,
   "counts_recomputed_on": "2026-12-09",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
   "total": 424
@@ -18169,7 +18169,7 @@
   {
    "id": "T-482",
    "title": "Retool the analysis agents to consider the government's effects on finance (owner request)",
-   "status": "open",
+   "status": "closed",
    "confidence": "high",
    "blocking_decision": null,
    "opened": {
@@ -18187,14 +18187,27 @@
     "T-484"
    ],
    "summary": "What exists: 11 agents; the macro agents hold 7 tools including get_economic_calendar (Fed meetings, CPI/jobs/GDP/PCE dates) and get_macro_news, whose legislation pillar (T-480) already surfaces bill stories; the new /live-data/congress-bills route (T-481) is UI-only — no agent reads it. The likely shape, to be proposed with defaults before building: a get_congress_bills tool over the T-481 route (what is on the President's desk and each chamber's floor, with links); prompt work so the research and screener agents weigh fiscal and legislative context where the data supports it; and possibly the other scouted official sources (Federal Register API — agency rulemaking, keyless, public domain; GovInfo), each needing its own sourceTerms/dataSources entry and an owner decision before any fetch. The line that holds whatever ships: agents explain what the government is doing and what it touches, sourced from the app's own routes — never a recommendation (RP-3), and judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes).",
-   "next_action": "Propose a scope with defaults for the owner: which agents change, whether get_congress_bills joins the macro (or all) toolsets, whether the Federal Register API joins as a source, and the prompt changes — then build on the owner's word and judge with npm run agent-eval.",
+   "next_action": null,
    "sources": [
     {
      "file": "docs/decisions/2026-12-09-owner-decisions.md",
      "lines": "D250",
      "quote": "At some point we will need to retool the analysis agents to consider the governments affects on finance"
     }
-   ]
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-09",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built to the scope the owner chose (D252): get_congress_bills reads the In Congress card's own route (nothing new fetched), offered to the macro AND equity toolsets plus the App Assistant — the first two-toolset tool (market: ['macro','equities']) — and never to crypto, whose regulatory inference already maps named bills onto coins. The tool returns the card's caveats beside the bills (CONGRESS_BILLS_TOOL_NOTES: events not stories, dates never invented, an empty feed is a real answer, never what a bill means for any investment — RP-3). Four prompts retooled to weigh government actions as fact: macro-research (driver class + GOVERNMENT ACTIONS rule, passage never presented as certain), macro-screener (government/legislative driver classification), equity-research (tool + pending-legislation risk factor + the rule), app-assistant (the In Congress card and Legislation pillar in its platform context). Existing routes only, the owner's choice: the Federal Register API and GovInfo stay scouted, each needing its own terms entry and decision before any fetch. The judging half is T-484's agent-eval run on the owner's machine, which stays open; saved prompt overrides in .agent-prompts.json win over the new defaults until reset, noted there.",
+    "evidence": [
+     "frontend/src/lib/agents/tools.ts — get_congress_bills registry row (market: ['macro','equities']), executor, CONGRESS_BILLS_TOOL_NOTES",
+     "frontend/src/lib/agents/prompts.ts — the four retooled prompts",
+     "frontend/src/lib/agents/__tests__/congressBillsTool.test.ts — 11 tests: toolset reach incl. never-crypto, stage names, null dates passed through, the notes, the prompts' lines",
+     "docs/decisions/2026-12-09-owner-decisions.md D252"
+    ]
+   }
   },
   {
    "id": "T-483",
