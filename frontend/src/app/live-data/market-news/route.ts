@@ -3,6 +3,8 @@ import { summaryPermitted } from '@/lib/server/sourceTerms'
 import { detectSymbols, requestedMatcher } from '@/lib/server/marketNewsSymbols'
 import { isTokenizedSecuritiesStory } from '@/lib/server/tokenizedNews'
 import { isLegislationStory } from '@/lib/server/legislationNews'
+import { detectTopics } from '@/lib/server/newsTopics'
+import type { NewsTopic } from '@/lib/data/newsTopics'
 import { FUND_CATALOG } from '@/lib/data/fundCatalog'
 import { getEquityProviders, getProviderKey, recordProviderFetch, type AnyActiveProvider } from '@/lib/api/live/providers'
 import { fetchMarketauxNews } from '@/lib/server/marketauxNews'
@@ -43,6 +45,12 @@ export interface MarketArticle {
    * its underlying: "TSLAx" tags TSLA (TS-13, lib/server/tokenizedNews.ts).
    */
   relatedSymbols: string[]
+  /**
+   * Every cross-feed topic the story touches (D251) — a second, additive axis
+   * beside `category`, which stays the ONE thing the story is filed under.
+   * Shared vocabulary and tagger: lib/data/newsTopics.ts, lib/server/newsTopics.ts.
+   */
+  topics: NewsTopic[]
   /** Published within the last hour. */
   isBreaking: boolean
 }
@@ -93,7 +101,7 @@ const MAX_WATCHLIST_FEEDS = 6
 // replaces matched only <item>, so an Atom feed parsed to zero articles, and
 // stamped dates with an unguarded `new Date(raw).toISOString()` that throws on
 // one malformed date and loses the whole feed — see W4-C3/W4-C5.
-function parseRss(xml: string, source: string): Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'isBreaking'>[] {
+function parseRss(xml: string, source: string): Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'topics' | 'isBreaking'>[] {
   return parseFeedItems(xml).map((item) => ({
     id: `${source}:${item.url || item.title}`.slice(0, 200),
     title: item.title,
@@ -151,9 +159,9 @@ function classifyCategory(text: string): MarketNewsCategory {
 
 // ─── Custom source fetching ───────────────────────────────────────────────────
 
-function parseJsonNews(payload: unknown, provider: ActiveCustom): Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'isBreaking'>[] {
+function parseJsonNews(payload: unknown, provider: ActiveCustom): Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'topics' | 'isBreaking'>[] {
   const map = provider.jsonFieldMap ?? {}
-  const out: Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'isBreaking'>[] = []
+  const out: Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'topics' | 'isBreaking'>[] = []
   for (const entry of findArray(payload, provider.jsonArrayPath)) {
     const title = pickString(entry, map.headline ?? map.title, ['title', 'headline', 'name'])
     const url = pickString(entry, map.url, ['url', 'link', 'article_url'])
@@ -206,7 +214,7 @@ export async function GET(request: NextRequest) {
   // Symbol mode: every general wire + symbol-aware customs, then filtered to
   // articles that actually mention the company (see `symbolMatches` below).
   // `taggedSymbols`: tickers a source itself identified in the article (Marketaux's entity tags).
-  type Fetched = Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'isBreaking'> & { taggedSymbols?: string[] }
+  type Fetched = Omit<MarketArticle, 'sentiment' | 'category' | 'relatedSymbols' | 'topics' | 'isBreaking'> & { taggedSymbols?: string[] }
   type Task = { providerId: string; run: () => Promise<Fetched[]> }
   const tasks: Task[] = []
   const fetchBuiltin = (url: string, source: string) => async () => {
@@ -261,6 +269,8 @@ export async function GET(request: NextRequest) {
         ...article,
         sentiment: scoreSentiment(text),
         category: classifyCategory(text),
+        // Every cross-feed topic the text touches (D251) — shared tagger.
+        topics: detectTopics(text),
         // A Marketaux article counts for the requested stock when Marketaux itself tagged it
         // with that ticker: the source's own identification, not a link made here.
         relatedSymbols: symbol && taggedSymbols?.includes(symbol)

@@ -28,6 +28,8 @@ import { parseFeedItems } from '@/lib/server/feedParse'
 
 import { classifyPillar, type MacroPillar } from '@/lib/server/macroPillar'
 import { isLegislationStory } from '@/lib/server/legislationNews'
+import { detectTopics } from '@/lib/server/newsTopics'
+import type { NewsTopic } from '@/lib/data/newsTopics'
 import { EXTERNAL_FETCH_TIMEOUT_MS } from '@/lib/server/fetchBudget'
 
 export const dynamic = 'force-dynamic'
@@ -51,6 +53,12 @@ export interface MacroNewsArticle {
   pillar: MacroPillar
   /** About a bill before Congress (T-480) — set whichever pillar holds it. */
   legislation: boolean
+  /**
+   * Every cross-feed topic the story touches (D251) — additive beside
+   * `pillar`. Its 'legislation' entry is the same classifier as the flag
+   * above, so the two can never disagree.
+   */
+  topics: NewsTopic[]
   /** Catalog instruments detected in the text, linked to their detail pages. */
   related: MacroRelated[]
   /** Published within the last hour. */
@@ -227,6 +235,7 @@ export async function GET(request: NextRequest) {
         sentiment: scoreSentiment(text),
         pillar,
         legislation,
+        topics: detectTopics(text),
         related: detectRelated(text),
         isBreaking: now - new Date(raw.publishedAt).getTime() < 3_600_000,
       })

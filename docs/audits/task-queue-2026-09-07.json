@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 425,
-  "outstanding": 422,
+  "total_verified": 426,
+  "outstanding": 423,
   "by_status": {
-   "closed": 294,
+   "closed": 295,
    "parked": 120,
    "open": 8,
    "blocked": 0
   },
   "by_owner_role": {
-   "remote-dev": 125,
+   "remote-dev": 126,
    "either": 60,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 294,
+  "closed_by_annotation": 295,
   "counts_recomputed_on": "2026-12-09",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 422
+  "total": 423
  },
  "blocking_decisions": [
   {
@@ -18194,6 +18194,48 @@
      "quote": "At some point we will need to retool the analysis agents to consider the governments affects on finance"
     }
    ]
+  },
+  {
+   "id": "T-483",
+   "title": "Broaden news tagging: cross-feed topic tags + a filter on every news surface (owner request)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-09",
+    "by": "owner, in chat, directly after merging T-480/T-481 (#530)",
+    "why": "Owner (verbatim): \"Next lets work on broadening the tags for news articles and adding a way to filter them.\""
+   },
+   "owner_role": "remote-dev",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-480"
+   ],
+   "summary": "Before this, each article carried exactly one category from its feed's own vocabulary (first matching pattern wins), the three feeds' vocabularies shared almost nothing, and Headlines — the landing page — had no filtering at all. The build: a shared 16-topic vocabulary (lib/data/newsTopics.ts, client-safe: fed, inflation, jobs, earnings, legislation, regulation, taxes, trade, energy, ai, etf, ma, stablecoins, housing, crypto, tokenization) and one shared tagger (lib/server/newsTopics.ts) whose detectTopics returns EVERY matching topic, tagged at each feed's merge point as `topics` on every served article; one NewsTopicFilter chip row on the crypto, equity and macro news pages and on Headlines.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "docs/decisions/2026-12-09-owner-decisions.md",
+     "lines": "D251",
+     "quote": "Next lets work on broadening the tags for news articles and adding a way to filter them"
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-09",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built the day it was asked for (D251). detectTopics multi-tags (a Fed cut lifting bank earnings carries fed AND earnings); the 'legislation' and 'tokenization' topics delegate to isLegislationStory and isTokenizedSecuritiesStory so a topic can never disagree with the T-480 flag or the TS-13 category; the crypto feed excludes its own 'crypto' topic (near-universal there, so it carries no information — scoping, not disagreement). Categories and pillars are untouched: topics are a second, additive axis, and tokenizedNews.test.ts's pinned unions still hold. /api/v1/news passes topics through with the spec and note updated. The filter is one component: counts derived from the loaded articles before the topic filter so a chip's number is what picking it shows, labels only from NEWS_TOPICS (never typed), AND semantics shared via one matchesTopics and said on-page when several are selected; Headlines filters Top Stories and every module section alike, counting shown-of-total. Pattern precision held by tests: bare 'fed' only beside its nouns, 'AI' case-sensitive, 'housing' only with a market qualifier.",
+    "evidence": [
+     "frontend/src/lib/data/newsTopics.ts — vocabulary, labels, matchesTopics (client-safe)",
+     "frontend/src/lib/server/newsTopics.ts — detectTopics, TOPIC_PATTERNS, the two delegations",
+     "frontend/src/components/markets/NewsTopicFilter.tsx — the one chip row on all four surfaces",
+     "frontend/src/lib/server/__tests__/newsTopics.test.ts — 33 tests: positives/near-misses per topic, multi-tag, delegation agreement, wiring pins on 3 routes + API + 4 pages + component",
+     "frontend/src/app/live-data/{news,market-news,macro-news}/route.ts — topics tagged at each merge point",
+     "docs/decisions/2026-12-09-owner-decisions.md D251"
+    ]
+   }
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
