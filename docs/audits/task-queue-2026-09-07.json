@@ -59,17 +59,17 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 426,
-  "outstanding": 423,
+  "total_verified": 427,
+  "outstanding": 424,
   "by_status": {
    "closed": 295,
    "parked": 120,
-   "open": 8,
+   "open": 9,
    "blocked": 0
   },
   "by_owner_role": {
    "remote-dev": 126,
-   "either": 60,
+   "either": 61,
    "owner-decision": 151,
    "owner-machine": 86
   },
@@ -77,7 +77,7 @@
   "closed_by_annotation": 295,
   "counts_recomputed_on": "2026-12-09",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 423
+  "total": 424
  },
  "blocking_decisions": [
   {
@@ -18183,7 +18183,8 @@
    "related_ids": [
     "T-481",
     "T-480",
-    "T-456"
+    "T-456",
+    "T-484"
    ],
    "summary": "What exists: 11 agents; the macro agents hold 7 tools including get_economic_calendar (Fed meetings, CPI/jobs/GDP/PCE dates) and get_macro_news, whose legislation pillar (T-480) already surfaces bill stories; the new /live-data/congress-bills route (T-481) is UI-only — no agent reads it. The likely shape, to be proposed with defaults before building: a get_congress_bills tool over the T-481 route (what is on the President's desk and each chamber's floor, with links); prompt work so the research and screener agents weigh fiscal and legislative context where the data supports it; and possibly the other scouted official sources (Federal Register API — agency rulemaking, keyless, public domain; GovInfo), each needing its own sourceTerms/dataSources entry and an owner decision before any fetch. The line that holds whatever ships: agents explain what the government is doing and what it touches, sourced from the app's own routes — never a recommendation (RP-3), and judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes).",
    "next_action": "Propose a scope with defaults for the owner: which agents change, whether get_congress_bills joins the macro (or all) toolsets, whether the Federal Register API joins as a source, and the prompt changes — then build on the owner's word and judge with npm run agent-eval.",
@@ -18236,6 +18237,33 @@
      "docs/decisions/2026-12-09-owner-decisions.md D251"
     ]
    }
+  },
+  {
+   "id": "T-484",
+   "title": "Test all of the agents FN uses, including the government-actions retooling (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-09",
+    "by": "owner, in chat, after merging T-483 (#531)",
+    "why": "Owner (verbatim): \"I want you add a note to test all of the agents FN uses and include the retooling for government actions.\""
+   },
+   "owner_role": "either",
+   "category": "process",
+   "effort": "medium",
+   "related_ids": [
+    "T-482"
+   ],
+   "summary": "One pass over every agent Finance Now uses — all 11 (app-assistant; crypto research-analyst, data-scraper, pump-report-investigator, pump-report-chat; equity equity-research, equity-screener, equity-data-scraper, equity-diligence; macro macro-research, macro-screener) — through the existing harness: npm run agent-eval -- --run on the owner's machine (D20: it bills, fixed tasks, the owner judges the worksheet; a report never tunes). The pass INCLUDES the T-482 retooling for government actions: the agents are retooled to weigh what the government is doing (T-482's scope proposal, then build), and the eval then judges the retooled agents, not the agents as they stand — so the retooling lands first or together, never after the test it is meant to be judged by. Read the worksheet beside a fresh npm run audit, as the harness's own rule says: a vague answer off a degraded route is a data problem, not a prompt problem. The last full runs were 2026-10-17/18 (D136, D137); every agent kept its prompt then, and the tool surface has since grown (get_fund_details, get_stablecoin_reserves, get_economic_calendar, get_stock_holders, quarterly financials, gap history).",
+   "next_action": "First settle T-482's scope with the owner (which agents change, whether a get_congress_bills tool joins the toolsets, the prompt changes); build it; then run npm run agent-eval -- --run on the owner's machine and judge all 11 against the worksheet, with a fresh npm run audit beside it.",
+   "sources": [
+    {
+     "file": "docs/audits/task-queue-2026-09-07.json",
+     "lines": "T-482",
+     "quote": "judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes)"
+    }
+   ]
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
