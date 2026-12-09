@@ -3,6 +3,8 @@ import { summaryPermitted } from '@/lib/server/sourceTerms'
 import { detectTokenizedSymbols } from '@/lib/server/marketNewsSymbols'
 import { regulatoryImpact } from '@/lib/server/newsRegulatoryImpact'
 import { isTokenizedSecuritiesStory } from '@/lib/server/tokenizedNews'
+import { detectTopics } from '@/lib/server/newsTopics'
+import type { NewsTopic } from '@/lib/data/newsTopics'
 import { getNewsProviders, recordProviderFetch, type AnyActiveProvider, type CustomProviderDef } from '@/lib/api/live/providers'
 import { ASSET_LIST } from '@/lib/data/assetList'
 import { pinnedFetch } from '@/lib/server/pinnedFetch'
@@ -30,8 +32,18 @@ export interface LiveNewsArticle {
    * other story. This feed tags coins, not companies (TS-13).
    */
   relatedSymbols: string[]
+  /**
+   * Every cross-feed topic the story touches (D251) — additive beside
+   * `category`. Optional only because the per-provider parsers don't each set
+   * it; the merge below tags every served article exactly once. The 'crypto'
+   * topic is excluded on this feed: near-universal here, it filters nothing.
+   */
+  topics?: NewsTopic[]
   isBreaking: boolean
 }
+
+// Scoping, not disagreement — see the field's comment.
+const CRYPTO_FEED_TOPIC_EXCLUDE: readonly NewsTopic[] = ['crypto']
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -96,7 +108,12 @@ export async function GET(req: NextRequest) {
       for (const article of result.value) {
         if (!seenUrls.has(article.url)) {
           seenUrls.add(article.url)
-          allArticles.push(article)
+          // Topics are tagged here, once per served article, rather than in
+          // each provider parser — one call site, every provider alike (D251).
+          allArticles.push({
+            ...article,
+            topics: detectTopics(`${article.headline} ${article.summary}`, CRYPTO_FEED_TOPIC_EXCLUDE),
+          })
         }
       }
     } else {

@@ -12,6 +12,8 @@ import { timeAgo } from '@/lib/utils/format'
 import { STALE_TIME_MEDIUM } from '@/lib/constants'
 import type { MacroNewsArticle, MacroNewsResponse, MacroPillar, MacroSentiment } from '@/app/live-data/macro-news/route'
 import { MAX_RELATED } from '@/lib/data/macroNewsMatchers'
+import { NewsTopicFilter } from '@/components/markets/NewsTopicFilter'
+import { matchesTopics, NEWS_TOPIC_LABELS, type NewsTopic } from '@/lib/data/newsTopics'
 
 // Macro Markets news — commodities, currencies, bonds/rates, and bills
 // before Congress (T-480) only. Off-topic articles are dropped server-side;
@@ -62,6 +64,11 @@ function ArticleRow({ article }: { article: MacroNewsArticle }) {
               {article.sentiment === 'negative' && <TrendingDown size={11} aria-hidden />}
               {sentiment.label}
             </span>
+            {(article.topics ?? []).slice(0, 3).map((t) => (
+              <span key={t} className="px-1.5 py-0.5 rounded-sm border border-border/60 text-text-muted">
+                {NEWS_TOPIC_LABELS[t]}
+              </span>
+            ))}
             <span className="text-text-muted">{article.source}</span>
             <span className="text-text-muted">{timeAgo(article.publishedAt)}</span>
             {article.isBreaking && (
@@ -85,6 +92,7 @@ function ArticleRow({ article }: { article: MacroNewsArticle }) {
 export function MacroNewsClient() {
   const [pillar, setPillar] = useState<MacroPillar | 'all'>('all')
   const [sentiment, setSentiment] = useState<MacroSentiment | 'all'>('all')
+  const [topics, setTopics] = useState<NewsTopic[]>([])
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery<MacroNewsResponse>({
     queryKey: ['macro-news'],
@@ -93,7 +101,8 @@ export function MacroNewsClient() {
     refetchInterval: 1000 * 60 * 5,
   })
 
-  const articles = useMemo(() => {
+  // Everything except the topic chips — their counts read this list (D251).
+  const preTopicArticles = useMemo(() => {
     let list = data?.ok ? data.articles : []
     // The Legislation chip reads the flag so bill stories filed under a
     // content pillar (a farm bill in commodities) show in it too.
@@ -102,6 +111,11 @@ export function MacroNewsClient() {
     if (sentiment !== 'all') list = list.filter((a) => a.sentiment === sentiment)
     return list
   }, [data, pillar, sentiment])
+
+  const articles = useMemo(
+    () => preTopicArticles.filter((a) => matchesTopics(a.topics, topics)),
+    [preTopicArticles, topics]
+  )
 
   const counts = useMemo(() => {
     const all = data?.ok ? data.articles : []
@@ -157,6 +171,9 @@ export function MacroNewsClient() {
           <RefreshCw size={12} className={clsx(isRefetching && 'animate-spin')} aria-hidden /> Refresh
         </button>
       </div>
+
+      {/* Cross-feed topics (D251) — multi-select; a story must touch every picked topic. */}
+      <NewsTopicFilter articles={preTopicArticles} selected={topics} onChange={setTopics} />
 
       {isError || (data && !data.ok) ? (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-text-secondary leading-relaxed">

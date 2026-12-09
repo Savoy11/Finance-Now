@@ -14,6 +14,8 @@ import { SourceLine } from '@/components/ui/SourceLine'
 import { EQUITY_CATALOG } from '@/lib/data/equityCatalog'
 import { FUND_CATALOG } from '@/lib/data/fundCatalog'
 import type { MarketArticle, MarketNewsCategory, MarketNewsResponse } from '@/app/live-data/market-news/route'
+import { NewsTopicFilter } from '@/components/markets/NewsTopicFilter'
+import { matchesTopics, NEWS_TOPIC_LABELS, type NewsTopic } from '@/lib/data/newsTopics'
 import { timeAgoCompact } from '@/lib/utils/format'
 
 // Equities counterpart of the crypto News page — same card layout, filters,
@@ -76,6 +78,11 @@ function ArticleCard({ article }: { article: MarketArticle }) {
           <span className={clsx('inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium border capitalize', SENTIMENT_STYLES[article.sentiment])}>
             {article.sentiment}
           </span>
+          {(article.topics ?? []).slice(0, 3).map((t) => (
+            <span key={t} className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] border border-border text-text-muted">
+              {NEWS_TOPIC_LABELS[t]}
+            </span>
+          ))}
         </div>
         <a
           href={article.url}
@@ -298,6 +305,7 @@ function EquityNewsContent() {
   // ticker — a mutual fund's ticker (VFIAX) rarely appears in a headline.
   const [symbolName, setSymbolName] = useState<string | undefined>(undefined)
   const [categoryFilter, setCategoryFilter] = useState<MarketNewsCategory | 'all'>('all')
+  const [topicFilter, setTopicFilter] = useState<NewsTopic[]>([])
   const [sentimentFilter, setSentimentFilter] = useState<'all' | 'positive' | 'neutral' | 'negative'>('all')
   const [keywordInput, setKeywordInput] = useState('')
   const [keywords, setKeywords] = useState<string[]>([])
@@ -335,7 +343,9 @@ function EquityNewsContent() {
     text: `${a.title} ${a.summary}`,
   })
 
-  const articles = useMemo(() => {
+  // Everything except the topic filter — the topic chips count these, so a
+  // chip's number is what picking it would show (D251).
+  const preTopicArticles = useMemo(() => {
     const filtered = (data?.articles ?? []).filter((a) => {
       if (categoryFilter !== 'all' && a.category !== categoryFilter) return false
       if (sentimentFilter !== 'all' && a.sentiment !== sentimentFilter) return false
@@ -350,6 +360,11 @@ function EquityNewsContent() {
     return applyBias(filtered, watchlist, biasStrength, toBiasable)
 
   }, [data, categoryFilter, sentimentFilter, symbolFilter, keywords, watchlist, biasStrength])
+
+  const articles = useMemo(
+    () => preTopicArticles.filter((a) => matchesTopics(a.topics, topicFilter)),
+    [preTopicArticles, topicFilter]
+  )
 
   const breaking = articles.filter((a) => a.isBreaking)
   const rest = articles.filter((a) => !a.isBreaking)
@@ -477,6 +492,9 @@ function EquityNewsContent() {
             </button>
           ))}
         </div>
+
+        {/* Cross-feed topics (D251) — multi-select; a story must touch every picked topic. */}
+        <NewsTopicFilter articles={preTopicArticles} selected={topicFilter} onChange={setTopicFilter} />
       </div>
 
       {/* Loading */}
