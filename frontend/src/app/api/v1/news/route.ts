@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
           category: string
           relatedAssets: string[]
           relatedSymbols?: string[]
+          topics?: string[]
           summary?: string
         }>
         reason?: 'no-providers' | 'all-failed'
@@ -80,6 +81,7 @@ export async function GET(req: NextRequest) {
           category:      a.category,        // 'regulation' | 'market' | 'protocol' | 'security' | 'adoption' | 'macro' | 'global' | 'tokenization' | 'general'
           relatedAssets: a.relatedAssets,   // e.g. ['btc', 'eth']
           relatedSymbols: a.relatedSymbols ?? [], // stock tickers a tokenized-securities story names, e.g. ['TSLA']
+          topics:        a.topics ?? [],     // cross-feed topics the story touches (D251), e.g. ['fed', 'etf']
           summary:       a.summary ?? null,
         }))
     }
@@ -101,7 +103,7 @@ export async function GET(req: NextRequest) {
     articles,
     total: articles.length,
     filters: { coin: coin ?? 'all', sentiment: sentiment ?? 'all', limit },
-    note: 'sentiment: positive/negative/neutral. category: regulation/market/protocol/security/adoption/macro/global/tokenization/general. relatedAssets: coin ids affected by the article. relatedSymbols: stock tickers a story about tokenized securities names (a token such as TSLAx counts as its company); empty for every other story.',
+    note: 'sentiment: positive/negative/neutral. category: regulation/market/protocol/security/adoption/macro/global/tokenization/general. relatedAssets: coin ids affected by the article. relatedSymbols: stock tickers a story about tokenized securities names (a token such as TSLAx counts as its company); empty for every other story. topics: every cross-feed subject the story touches (fed, inflation, jobs, earnings, legislation, regulation, taxes, trade, energy, ai, etf, ma, stablecoins, housing, tokenization) — additive beside category.',
     updatedAt: new Date().toISOString(),
   }, { headers: CORS })
 }

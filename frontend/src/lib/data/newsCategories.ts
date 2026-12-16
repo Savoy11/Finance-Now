@@ -2,6 +2,8 @@
 // the live news feed and its filters. Reference data, not fabricated content.
 // Live articles are fetched and classified in /live-data/news.
 
+import type { NewsTopic } from './newsTopics'
+
 export type NewsSentiment = 'positive' | 'neutral' | 'negative'
 export type NewsCategory = 'regulation' | 'market' | 'protocol' | 'security' | 'adoption' | 'macro' | 'global' | 'tokenization'
 
@@ -16,6 +18,8 @@ export interface NewsArticle {
   category: NewsCategory
   relatedAssets: string[]
   isBreaking?: boolean
+  /** Cross-feed topics the story touches (D251). Optional: set by the live feed's merge, absent on older cached shapes. */
+  topics?: NewsTopic[]
 }
 
 export const NEWS_CATEGORIES: { value: NewsCategory | 'all'; label: string }[] = [

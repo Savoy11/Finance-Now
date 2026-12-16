@@ -1010,6 +1010,19 @@ const tests = [
     return `${a.length} articles across ${pillars.size} pillars (${[...pillars].join(', ')})`
   }},
 
+  { group: 'macro', path: '/live-data/congress-bills', name: 'congress-bills (Congress.gov RSS)', check: (j) => {
+    if (!j.ok) throw new Error('every Congress.gov feed failed upstream')
+    // An ok section with zero bills is a real answer (the Senate floor feed is
+    // empty on most days), so count reachable feeds, not bills. Bills counted
+    // for the report only.
+    const sections = j.sections ?? []
+    const reachable = sections.filter((s) => s.ok).length + (j.mostViewed?.ok ? 1 : 0)
+    const total = sections.length + 1
+    const bills = sections.reduce((n, s) => n + (s.bills?.length ?? 0), 0) + (j.mostViewed?.bills?.length ?? 0)
+    if (reachable < total) return fallback(`${reachable}/${total} feeds reachable, ${bills} bills — a feed is down, the card says so per section`)
+    return `${reachable}/${total} feeds reachable, ${bills} bills listed`
+  }},
+
   { group: 'macro', path: '/live-data/fx-rates', name: 'fx-rates (ECB official tier)', check: (j) => {
     if (!j.ok) throw new Error(j.error ?? 'not ok')
     const n = Object.keys(j.rates ?? {}).length

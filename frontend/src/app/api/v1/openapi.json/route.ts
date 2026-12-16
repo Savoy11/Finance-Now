@@ -501,6 +501,7 @@ const SPEC = {
                 category:      { type: 'string', enum: ['regulation', 'market', 'protocol', 'security', 'adoption', 'macro', 'global', 'tokenization', 'general'] },
                 relatedAssets: { type: 'array', items: { type: 'string' }, example: ['btc', 'eth'] },
                 relatedSymbols: { type: 'array', items: { type: 'string' }, example: ['TSLA'], description: 'Stock tickers a story about tokenized securities names; a token such as TSLAx counts as its company. Empty for every other story.' },
+                topics: { type: 'array', items: { type: 'string' }, example: ['fed', 'etf'], description: 'Every cross-feed topic the story touches (shared vocabulary across the news feeds) — additive beside category, which stays the one bucket the story is filed under.' },
                 summary:       { type: 'string', nullable: true },
               },
             },

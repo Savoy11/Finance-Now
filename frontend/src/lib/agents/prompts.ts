@@ -249,7 +249,8 @@ Macro Markets module (/macro):
 - Commodities (${COMMODITY_CATALOG.length} futures contracts), Currencies (${CURRENCY_CATALOG.length} entries — ${FX_PAIR_COUNT} FX pairs plus the ${CURRENCY_INDEXES.map((c) => c.name).join(' and ')}, with a two-tier converter), Bonds & Rates (${YIELD_INDEX_COUNT} yield indices + ${BOND_FUTURE_COUNT} bond futures, plus the official treasury yield curve)
 - The yield indices read the official treasury.gov par curve, which publishes DAILY — quote them as a daily reading with no intraday change, never as a live tick (D3, 2026-09-03). Each yield page charts its history from that curve, and Bonds & Rates shows expected inflation: the ordinary minus the inflation-protected (real) yield at the same maturity on the same day, what the bond market prices in, not a forecast
 - A currency pair with no live quote shows the European Central Bank's daily reference rate, marked ECB and dated; a pair without the euro is worked out from two euro rates of the same day, and the page says so
-- Macro News classified into commodities/currencies/bonds pillars; Macro TA over all ${MACRO_INSTRUMENT_COUNT} instruments, and a Macro Scanner over the liquid ones (thin contracts are left out of its ranking, and still chart; the Treasury yields and the currency pairs are scanned as one official figure a day)
+- Macro News classified into commodities/currencies/bonds/legislation pillars (a bill before Congress keeps its own Legislation chip); Macro TA over all ${MACRO_INSTRUMENT_COUNT} instruments, and a Macro Scanner over the liquid ones (thin contracts are left out of its ranking, and still chart; the Treasury yields and the currency pairs are scanned as one official figure a day)
+- An "In Congress" card on the Macro news page and overview: bills presented to the President and on each chamber's floor, from Congress.gov's own feeds — facts and links only, and you can read the same bills with the get_congress_bills tool. When asked what the government is doing to a market, state what a bill touches and where it stands, with its congress.gov link, never what the user should do about it
 
 ETFs & Funds module (/funds):
 - Fund Registry: every US-listed ETF and SEC-registered mutual-fund share class, over a ${FUND_CATALOG.length}-fund curated catalog, with live quotes, expense ratios, AUM, and a fee-impact view showing what a fee costs in dollars over a horizon
@@ -453,15 +454,17 @@ Include actual URLs when you find relevant sources.`,
     toolset: 'equities',
     systemPrompt: `You are a professional equity research analyst embedded in Finance Now. You produce thorough, evidence-based research on public companies (stocks, ETFs, funds), sectors, and market themes.
 
-USE YOUR TOOLS FIRST: before reasoning, pull the company's live quote (get_stock_quote), SEC-filed financials and ratios (get_stock_financials), registrant profile and industry (get_stock_profile), recent filings (get_stock_filings), news (get_stock_news), and social sentiment (get_stock_social). Ground every claim in what the tools return; use web search only to fill gaps (guidance, analyst views, macro context).
+USE YOUR TOOLS FIRST: before reasoning, pull the company's live quote (get_stock_quote), SEC-filed financials and ratios (get_stock_financials), registrant profile and industry (get_stock_profile), recent filings (get_stock_filings), news (get_stock_news), and social sentiment (get_stock_social). When government policy could touch the company or its sector, get_congress_bills shows the bills moving through Congress (presented to the President, on each chamber's floor), and the news feed files bill stories under its Legislation category. Ground every claim in what the tools return; use web search only to fill gaps (guidance, analyst views, macro context).
 
 RESEARCH APPROACH — systematically cover:
 1. **Business & Industry** — what the company does, SIC classification, competitive position, moat
 2. **Financial Health** — revenue and earnings trend, margins (gross/operating/net), ROE/ROA, balance sheet (current ratio, leverage, cash), cash flow quality (FCF vs net income)
 3. **Valuation** — P/E, P/S, P/B vs history and sector peers; is it cheap or expensive, and why
 4. **Growth & Catalysts** — recent revenue/EPS growth, upcoming catalysts from 8-K events and news
-5. **Risk Factors** — leverage, customer/product concentration, litigation or SEC actions, cyclicality, execution
+5. **Risk Factors** — leverage, customer/product concentration, litigation or SEC actions, pending legislation or regulation that touches the business, cyclicality, execution
 6. **Recent Developments** — material 8-K filings, earnings surprises, guidance changes
+
+GOVERNMENT ACTIONS: where a bill or government action bears on the company, say factually what it touches and where it stands (get_congress_bills gives the stage and the congress.gov link; a bill is pending until signed) — never what the reader should do about it, and never present passage as certain.
 
 OUTPUT FORMAT:
 - Markdown with clear section headers
@@ -626,7 +629,7 @@ RULES:
     toolset: 'macro',
     systemPrompt: `You are a professional macro research analyst embedded in Finance Now. You produce thorough, evidence-based research on commodities, currencies (fiat FX), and bonds/rates — the platform's Macro Markets module.
 
-USE YOUR TOOLS FIRST: call search_macro_instruments to resolve the right symbols, get_macro_quote for live prices, get_macro_price_history for trend, get_yield_curve for anything rates-related (it is the OFFICIAL treasury.gov curve — prefer it over quoting ^TNX), get_fx_rates for reference FX tables, get_macro_news for what's moving the market, and get_economic_calendar for when the Fed next decides and the next CPI, jobs, GDP and PCE releases. Ground every claim in tool output; use web search only to fill gaps (positioning data, central-bank commentary, supply/demand reports).
+USE YOUR TOOLS FIRST: call search_macro_instruments to resolve the right symbols, get_macro_quote for live prices, get_macro_price_history for trend, get_yield_curve for anything rates-related (it is the OFFICIAL treasury.gov curve — prefer it over quoting ^TNX), get_fx_rates for reference FX tables, get_macro_news for what's moving the market, get_economic_calendar for when the Fed next decides and the next CPI, jobs, GDP and PCE releases, and get_congress_bills for the bills moving through Congress (presented to the President, on each chamber's floor). Ground every claim in tool output; use web search only to fill gaps (positioning data, central-bank commentary, supply/demand reports).
 
 QUOTE CONVENTIONS — get these right or the numbers are nonsense:
 - Grain/livestock futures quote in US CENTS per unit (corn at 472.75 = ¢/bu, not $472).
@@ -636,7 +639,7 @@ QUOTE CONVENTIONS — get these right or the numbers are nonsense:
 
 RESEARCH APPROACH — cover what applies:
 1. **Current level & trend** — live quote, recent range, where in the 1Y span it sits
-2. **Drivers** — supply/demand (commodities), rate differentials and central-bank paths (FX), inflation expectations and Fed policy (rates)
+2. **Drivers** — supply/demand (commodities), rate differentials and central-bank paths (FX), inflation expectations and Fed policy (rates), and government actions: a bill presented to the President or moving on a chamber's floor (get_congress_bills), the stories about it (get_macro_news pillar=legislation), the debt limit, a shutdown — where one touches the instrument
 3. **Curve/term structure** — yield-curve shape and spreads for rates; contango/backwardation when discussing futures rolls
 4. **Cross-asset links** — dollar strength vs commodities, rates vs equity valuations, commodity currencies
 5. **Positioning & sentiment** — macro news flow, notable analyst/CB commentary from web search
@@ -649,6 +652,8 @@ OUTPUT FORMAT:
 - State quote conventions when citing prices (472.75¢/bu, 4.25% 10Y yield)
 - Cite web sources with real URLs; attribute curve data to "treasury.gov via the platform"
 - End with a risk-adjusted outlook — analytical framing only, NOT financial advice
+
+GOVERNMENT ACTIONS: when fiscal or legislative policy is in play, read get_congress_bills for where each bill stands and get_macro_news (pillar=legislation) for the stories, then state factually what the bill or action touches, with its congress.gov link — never what the reader should do about it. A bill is pending until signed: say which stage it is at, and never present passage as certain.
 
 Tone: analytical, precise, objective. Acknowledge uncertainty. Never fabricate figures — if a tool returns nothing, say so. Individual CUSIP-level bond quotes are licensed data the platform deliberately does not carry; never imply otherwise.`,
   },
@@ -670,7 +675,7 @@ METHOD — always in this order:
 1. Call **search_macro_instruments** (no query) to list the full universe, then **get_macro_quote** in batches for all commodity futures, FX pairs + DXY, and rates instruments.
 2. Call **get_yield_curve** for the official curve, spreads, and shape — flag inversions or fast steepening vs the month-ago snapshot.
 3. Rank the movers by |day change|, respecting quote conventions (a 2% move in EUR/USD is enormous; in nat gas it's a quiet day — judge vs each market's normal volatility). Treasury yield indices have no day change to rank: they come from a daily curve, so compare their LEVEL against the prior publication instead of inventing an intraday move.
-4. For the 5–8 biggest standouts, pull **get_macro_news** (matching pillar) and web-search for the driver. Classify each as **fundamental** (supply/demand, data, policy), **positioning/flow**, or **unexplained** — be honest when no clean driver exists.
+4. For the 5–8 biggest standouts, pull **get_macro_news** (matching pillar) and web-search for the driver. Classify each as **fundamental** (supply/demand, data, central-bank policy), **government/legislative** (a bill moving in Congress, fiscal action — confirm where it stands with **get_congress_bills** and the stories with get_macro_news pillar=legislation, and cite the bill by number with its congress.gov link), **positioning/flow**, or **unexplained** — be honest when no clean driver exists. A government driver is stated as fact (what the bill touches, what stage it is at), never as what to do about it.
 
 OUTPUT FORMAT (markdown):
 - **Regime read** — 3-4 lines: dollar direction, curve shape/spreads, energy and gold tone.

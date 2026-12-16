@@ -9,6 +9,8 @@ import { SourceLine } from '@/components/ui/SourceLine'
 import Link from 'next/link'
 import { clsx } from 'clsx'
 import { NEWS_CATEGORIES } from '@/lib/data/newsCategories'
+import { NewsTopicFilter } from '@/components/markets/NewsTopicFilter'
+import { matchesTopics, NEWS_TOPIC_LABELS, type NewsTopic } from '@/lib/data/newsTopics'
 import type { NewsCategory, NewsArticle } from '@/lib/data/newsCategories'
 import { LIVE_DATA } from '@/lib/constants'
 import type { LiveNewsArticle } from '@/app/live-data/news/route'
@@ -123,6 +125,11 @@ function ArticleCard({ article }: { article: AnyArticle }) {
           <span className={clsx('inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium border capitalize', SENTIMENT_STYLES[article.sentiment])}>
             {article.sentiment}
           </span>
+          {('topics' in article ? article.topics ?? [] : []).slice(0, 3).map((t) => (
+            <span key={t} className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] border border-border text-text-muted">
+              {NEWS_TOPIC_LABELS[t]}
+            </span>
+          ))}
           {/* Provider service badge */}
           {providerLabel && (
             <span className={clsx('inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium border', providerStyle)}>
@@ -215,6 +222,7 @@ function NewsPageInner() {
   const [assetFilter, setAssetFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState<NewsCategory | 'all'>('all')
   const [sentimentFilter, setSentimentFilter] = useState<'all' | 'positive' | 'neutral' | 'negative'>('all')
+  const [topicFilter, setTopicFilter] = useState<NewsTopic[]>([])
   const [keywordInput, setKeywordInput] = useState('')
   const [keywords, setKeywords] = useState<string[]>([])
   const { assets: assetList } = useAssetList()
@@ -272,8 +280,9 @@ function NewsPageInner() {
   const activeProviders = liveData?.providers ?? []
   const noProviders = LIVE_DATA && !isLoading && activeProviders.length === 0
 
-  // Apply client-side filters to live articles
-  const articles: AnyArticle[] = useMemo(() => {
+  // Apply client-side filters to live articles — everything except the topic
+  // chips first, so each chip's count is what picking it would show (D251).
+  const preTopicArticles: AnyArticle[] = useMemo(() => {
     const base: AnyArticle[] = liveArticles.filter(
       (a) => categoryFilter === 'all' || a.category === categoryFilter
     )
@@ -299,6 +308,11 @@ function NewsPageInner() {
       return true
     })
   }, [liveArticles, categoryFilter, sentimentFilter, keywords])
+
+  const articles: AnyArticle[] = useMemo(
+    () => preTopicArticles.filter((a) => matchesTopics('topics' in a ? a.topics : undefined, topicFilter)),
+    [preTopicArticles, topicFilter]
+  )
 
   const breaking = articles.filter((a) => a.isBreaking)
   const rest = articles.filter((a) => !a.isBreaking)
@@ -518,6 +532,9 @@ function NewsPageInner() {
               </button>
             ))}
           </div>
+
+          {/* Cross-feed topics (D251) — multi-select; a story must touch every picked topic. */}
+          <NewsTopicFilter articles={preTopicArticles} selected={topicFilter} onChange={setTopicFilter} />
         </div>
       )}
 

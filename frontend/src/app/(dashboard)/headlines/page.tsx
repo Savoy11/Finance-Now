@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Newspaper, ExternalLink, Clock, Tag, Zap, Loader2, RefreshCw, Coins, LineChart, Star, Globe } from 'lucide-react'
@@ -15,6 +15,8 @@ import type { LiveNewsArticle } from '@/app/live-data/news/route'
 import type { MarketNewsResponse } from '@/app/live-data/market-news/route'
 import type { MacroNewsResponse } from '@/app/live-data/macro-news/route'
 import { timeAgoCompact } from '@/lib/utils/format'
+import { NewsTopicFilter } from '@/components/markets/NewsTopicFilter'
+import { matchesTopics, type NewsTopic } from '@/lib/data/newsTopics'
 import { MAX_RELATED } from '@/lib/data/macroNewsMatchers'
 import { ThisWeekStrip } from '@/components/markets/ThisWeekStrip'
 
@@ -46,6 +48,8 @@ interface Story {
   publishedAt: string
   sentiment: 'positive' | 'neutral' | 'negative'
   category: string
+  /** Cross-feed topics the story touches (D251) — the topic filter reads these. */
+  topics?: NewsTopic[]
   /** Asset ids (crypto) or ticker symbols (markets). */
   tags: string[]
   /**
@@ -274,6 +278,7 @@ export default function HeadlinesPage() {
       publishedAt: a.publishedAt,
       sentiment: a.sentiment,
       category: a.category,
+      topics: a.topics ?? [],
       // 'general' is the route's catch-all bucket, not a real asset tag.
       tags: a.relatedAssets.filter((t) => t !== 'general'),
       stockTags: a.relatedSymbols ?? [],
@@ -294,6 +299,7 @@ export default function HeadlinesPage() {
       publishedAt: a.publishedAt,
       sentiment: a.sentiment,
       category: a.category,
+      topics: a.topics,
       tags: a.relatedSymbols,
       stockTags: [],
       isBreaking: a.isBreaking,
@@ -313,6 +319,7 @@ export default function HeadlinesPage() {
       publishedAt: a.publishedAt,
       sentiment: a.sentiment,
       category: a.pillar,
+      topics: a.topics,
       tags: [],
       stockTags: [],
       tagLinks: a.related,
@@ -321,13 +328,25 @@ export default function HeadlinesPage() {
     }))
   }, [macroOn, macroQuery.data])
 
+  // Topic filter (D251): applied per module list, so the round-robin and the
+  // sections both see only matching stories while chip counts read everything
+  // loaded. matchesTopics is the shared AND rule every news page uses.
+  const [topicFilter, setTopicFilter] = useState<NewsTopic[]>([])
+  const allStories = useMemo(
+    () => [...cryptoStories, ...marketStories, ...macroStories],
+    [cryptoStories, marketStories, macroStories]
+  )
+  const shownCrypto = useMemo(() => cryptoStories.filter((s) => matchesTopics(s.topics, topicFilter)), [cryptoStories, topicFilter])
+  const shownMarkets = useMemo(() => marketStories.filter((s) => matchesTopics(s.topics, topicFilter)), [marketStories, topicFilter])
+  const shownMacro = useMemo(() => macroStories.filter((s) => matchesTopics(s.topics, topicFilter)), [macroStories, topicFilter])
+
   const topStories = useMemo(() => {
     // Round-robin across modules rather than a straight global sort. The two
     // feeds don't flag "breaking" on comparable terms — market-news marks
     // anything under an hour old — so a global sort lets whichever feed is
     // noisiest monopolize the strip, which defeats the point of a bundle-wide
     // view. Pick evenly from each module, then sort the winners for display.
-    const pools = [cryptoStories, marketStories, macroStories]
+    const pools = [shownCrypto, shownMarkets, shownMacro]
       .filter((p) => p.length > 0)
       .map((p) => [...p].sort(rank))
 
@@ -344,7 +363,7 @@ export default function HeadlinesPage() {
     // take it over.
     return applyBias(picked.sort(rank), watchlist, biasStrength, toBiasable)
 
-  }, [cryptoStories, marketStories, macroStories, watchlist, biasStrength])
+  }, [shownCrypto, shownMarkets, shownMacro, watchlist, biasStrength])
 
   // Sections exclude whatever was promoted to the top strip, so nothing repeats.
   const promoted = useMemo(() => new Set(topStories.map((s) => s.id)), [topStories])
@@ -357,30 +376,32 @@ export default function HeadlinesPage() {
         href: '/news',
         // Bias before slicing, so a watchlist match outside the top N is
         // pulled into view rather than trimmed away first.
-        stories: applyBias(cryptoStories.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
+        stories: applyBias(shownCrypto.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
       })
     }
     if (marketsOn) {
       out.push({
         module: 'markets',
         href: '/equities/news',
-        stories: applyBias(marketStories.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
+        stories: applyBias(shownMarkets.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
       })
     }
     if (macroOn) {
       out.push({
         module: 'macro',
         href: '/macro/news',
-        stories: applyBias(macroStories.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
+        stories: applyBias(shownMacro.filter((s) => !promoted.has(s.id)).sort(rank), watchlist, biasStrength, toBiasable).slice(0, SECTION_STORY_COUNT),
       })
     }
-    return out
+    // A module whose every story the topic filter removed renders no header.
+    return out.filter((sec) => sec.stories.length > 0)
 
-  }, [cryptoOn, marketsOn, macroOn, cryptoStories, marketStories, macroStories, promoted, watchlist, biasStrength])
+  }, [cryptoOn, marketsOn, macroOn, shownCrypto, shownMarkets, shownMacro, promoted, watchlist, biasStrength])
 
   const isLoading = (cryptoOn && cryptoQuery.isLoading) || (marketsOn && marketsQuery.isLoading) || (macroOn && macroQuery.isLoading)
   const isFetching = cryptoQuery.isFetching || marketsQuery.isFetching || macroQuery.isFetching
   const totalStories = cryptoStories.length + marketStories.length + macroStories.length
+  const shownTotal = shownCrypto.length + shownMarkets.length + shownMacro.length
 
   const refetchAll = () => {
     if (cryptoOn) cryptoQuery.refetch()
@@ -408,7 +429,11 @@ export default function HeadlinesPage() {
           />
         </div>
         <div className="flex items-center gap-3">
-          {!isLoading && <span className="text-xs text-text-muted font-mono">{totalStories} stories</span>}
+          {!isLoading && (
+            <span className="text-xs text-text-muted font-mono">
+              {topicFilter.length > 0 ? `${shownTotal} of ${totalStories}` : totalStories} stories
+            </span>
+          )}
           <button
             onClick={refetchAll}
             disabled={isFetching}
@@ -427,6 +452,18 @@ export default function HeadlinesPage() {
           /macro/rates, /equities/calendar and the Watchlist marks. Renders
           nothing when no date-carrying module is on. */}
       <ThisWeekStrip />
+
+      {/* Cross-feed topics (D251) — filters the top strip and every section below. */}
+      {!isLoading && totalStories > 0 && (
+        <NewsTopicFilter articles={allStories} selected={topicFilter} onChange={setTopicFilter} />
+      )}
+
+      {!isLoading && totalStories > 0 && shownTotal === 0 && (
+        <div className="flex flex-col items-center justify-center py-12 text-text-muted text-center">
+          <Newspaper size={32} className="mb-3 opacity-30" aria-hidden />
+          <p className="text-sm">No loaded story touches every selected topic.</p>
+        </div>
+      )}
 
       {/* Loading */}
       {isLoading && (
