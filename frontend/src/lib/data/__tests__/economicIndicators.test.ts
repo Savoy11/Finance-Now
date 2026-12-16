@@ -161,14 +161,14 @@ describe('labels and required notices', () => {
 
 describe('collector addresses', () => {
   it('keyless requests go to v1 without a registration key', () => {
-    const url = blsSeriesUrl(BLS_SERIES.cpi, {} as NodeJS.ProcessEnv, new Date('2026-12-16T00:00:00Z'))
+    const url = blsSeriesUrl(BLS_SERIES.cpi, {}, new Date('2026-12-16T00:00:00Z'))
     expect(url).toContain('/publicAPI/v1/timeseries/data/CUUR0000SA0')
     expect(url).toContain('startyear=2024')
     expect(url).not.toContain('registrationkey')
   })
 
   it('a BLS_API_KEY moves the request to v2 with the key attached', () => {
-    const url = blsSeriesUrl(BLS_SERIES.unemployment, { BLS_API_KEY: 'k' } as NodeJS.ProcessEnv, new Date('2026-12-16T00:00:00Z'))
+    const url = blsSeriesUrl(BLS_SERIES.unemployment, { BLS_API_KEY: 'k' }, new Date('2026-12-16T00:00:00Z'))
     expect(url).toContain('/publicAPI/v2/timeseries/data/LNS14000000')
     expect(url).toContain('registrationkey=k')
   })

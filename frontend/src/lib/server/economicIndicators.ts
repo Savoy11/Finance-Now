@@ -49,7 +49,7 @@ async function fetchJson(url: string): Promise<unknown> {
  * years covers the 13+ months the 12-month change needs, inside both tiers'
  * 10-year span limit.
  */
-export function blsSeriesUrl(seriesId: string, env: NodeJS.ProcessEnv = process.env, now: Date = new Date()): string {
+export function blsSeriesUrl(seriesId: string, env: Record<string, string | undefined> = process.env, now: Date = new Date()): string {
   const year = now.getUTCFullYear()
   const key = env.BLS_API_KEY?.trim()
   const base = key ? BLS_API_V2 : BLS_API_V1
@@ -73,7 +73,7 @@ export function beaGdpUrl(key: string, now: Date = new Date()): string {
   return `${BEA_API_URL}?${params.toString()}`
 }
 
-async function blsLeg(seriesId: string, env: NodeJS.ProcessEnv, now: Date) {
+async function blsLeg(seriesId: string, env: Record<string, string | undefined>, now: Date) {
   const parsed = parseBlsResponse(await fetchJson(blsSeriesUrl(seriesId, env, now)))
   if (parsed.status !== 'REQUEST_SUCCEEDED') {
     // The API's own message names the reason (the shared keyless allowance
@@ -84,7 +84,7 @@ async function blsLeg(seriesId: string, env: NodeJS.ProcessEnv, now: Date) {
 }
 
 export async function collectEconomicIndicators(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
   now: Date = new Date(),
 ): Promise<EconomicIndicators> {
   const beaKey = env.BEA_API_KEY?.trim()
