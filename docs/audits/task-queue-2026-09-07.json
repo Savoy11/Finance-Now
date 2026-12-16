@@ -59,25 +59,25 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 427,
-  "outstanding": 424,
+  "total_verified": 428,
+  "outstanding": 425,
   "by_status": {
    "closed": 296,
    "parked": 120,
-   "open": 8,
+   "open": 9,
    "blocked": 0
   },
   "by_owner_role": {
    "remote-dev": 126,
-   "either": 61,
+   "either": 62,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
   "closed_by_annotation": 296,
-  "counts_recomputed_on": "2026-12-09",
+  "counts_recomputed_on": "2026-12-16",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 424
+  "total": 425
  },
  "blocking_decisions": [
   {
@@ -18275,6 +18275,37 @@
      "file": "docs/audits/task-queue-2026-09-07.json",
      "lines": "T-482",
      "quote": "judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes)"
+    }
+   ]
+  },
+  {
+   "id": "T-485",
+   "title": "Economic-cycle section: where we are, from monetary and fiscal decisions (owner request via the ledger workspace)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-16",
+    "by": "owner, on the ledger page's 'Added since the ledger began' workspace (row cf2c0o0ed5g90ovmx4ys), then pointed at in chat the same day",
+    "why": "Owner (verbatim): \"Lets add a section that breaks down the current where we are in the current economic cycle.  This should be supported by monetary and fiscal decisions.  I would also like to use this help determine what types of investments would be best to focus on.\""
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "T-446",
+    "T-464",
+    "T-456",
+    "T-481",
+    "T-480"
+   ],
+   "summary": "A visual section (natural home: the Macro module) that reads where the economy stands in its cycle, grounded in monetary and fiscal decisions. What already exists to build on: the official yield curve with its shape and the 10Y-2Y / 10Y-3M gaps dated through every stretch below zero (T-446, T-464); expected inflation from the same curve; the FOMC meeting and CPI/jobs/GDP/PCE release calendars (T-456 — DATES only, no readings); bills moving through Congress (T-481) and legislation-tagged news (T-480). What does NOT exist anywhere in the app: a single economic READING — no CPI figure, GDP growth rate, unemployment rate, and not the Fed's rate decisions themselves. Each candidate source is its own decision: the Fed's rate decisions as a hand-kept dated table (the fomcCalendar pattern, keyless); BLS/BEA data APIs (both public domain and already seeded as citation-only entries — fetching them is new and needs the terms read); FRED (a new source, terms unread); or Alpha Vantage's economic endpoints (a registered, keyed source, 25 requests a day free). Two edges the scope proposal must put to the owner: (1) 'which investments would be best to focus on' is the recommendation shape the recorded decisions remove (RP-3; D14, D26, D64 — a ranking or verdict reads as advice, a regulated activity). The buildable form inside that line is facts: the indicator readings themselves, and at most the dated, sourced record of how asset classes behaved in past cycles — never 'best now'; whether even that ships is an owner decision with a counsel question beside it (the D237/A15 and T-473/A16 pattern: build the facts, park the sharp edge for counsel). (2) 'Where we are in the cycle' is itself a judgment, not a fact — NBER dates recessions years after the fact — so the section should show the indicator facts and name + date any framework it uses, never assert a phase as settled.",
+   "next_action": "Present a scope proposal to the owner: which indicator facts and from which source (curve shape and gaps are in hand; the Fed's decisions, CPI/GDP/jobs readings need a source chosen and its terms read), where the section lives, and the shape of the 'which investments' half within the no-recommendation line; then build to their choices.",
+   "sources": [
+    {
+     "file": "ledger artifact db, collection 'added'",
+     "lines": "row cf2c0o0ed5g90ovmx4ys, 2026-12-16",
+     "quote": "breaks down the current where we are in the current economic cycle. This should be supported by monetary and fiscal decisions."
     }
    ]
   }
