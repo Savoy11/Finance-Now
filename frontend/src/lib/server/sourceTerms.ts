@@ -1027,15 +1027,23 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     // READ 2026-11-07 (T-456 d, D211) from a cloud session, not the owner's machine, so `seeded` until
     // the owner marks it read: "Linking and Copyright Information" (/bls/linksite.htm, last modified
     // 2016-08-05) and "BLS Copyright Information" (/opub/copyright-information.htm), which say the same.
-    // NOT FETCHED AT RUNTIME: the CPI and jobs-report dates are copied by hand into
-    // lib/data/releaseCalendar.ts. Registered because the app reuses BLS's information.
+    // READ AGAIN 2026-12-16 (T-485, D253), also from a cloud session: the BLS Public Data API Terms of
+    // Service (/developers/termsOfService.htm, "Last Modified Date: August 30, 2023") and the API FAQs
+    // (/developers/api_faqs.htm), because the API is now FETCHED AT RUNTIME: api.bls.gov serves the CPI
+    // index and the unemployment rate to /live-data/economic-indicators. The release DATES are still
+    // copied by hand into lib/data/releaseCalendar.ts, as before.
     domain: 'bls.gov',
     name: 'U.S. Bureau of Labor Statistics',
-    verdict: 'approved',
-    termsUrl: 'https://www.bls.gov/bls/linksite.htm',
+    verdict: 'conditional',
+    termsUrl: 'https://www.bls.gov/developers/termsOfService.htm',
     finding:
-      'Linking and Copyright Information, read 2026-11-07: "everything that we publish, both in hard copy and electronically, is in the public domain, except for previously copyrighted photographs and illustrations. You are free to use our public domain material without specific permission, although we do ask that you cite the Bureau of Labor Statistics as the source." Linking needs no permission. The BLS emblem is a registered trademark and is not used. Nothing on automated access. Used for the CPI and jobs-report release dates only, copied by hand; every surface showing them names BLS.',
-    reviewedAt: '2026-11-07',
+      'Public domain with citation, as read 2026-11-07 ("everything that we publish … is in the public domain … we do ask that you cite the Bureau of Labor Statistics as the source"). API Terms of Service, read 2026-12-16: no commercial restriction; "Users of the public API should cite the date that data were accessed or retrieved", and users must state that "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved" — the cycle page renders both (BLS_RETRIEVAL_NOTE). Exceeding or circumventing limits can be blocked. API FAQs: the unregistered v1 tier allows 25 queries a day; a free registered key (renewed yearly) allows 500. The 6-hour cache on /live-data/economic-indicators keeps two series inside the keyless allowance, which is shared per IP.',
+    conditions: [
+      'Cite the Bureau of Labor Statistics as the source, and the date the data was retrieved',
+      'Display the statement that BLS.gov cannot vouch for the data after retrieval (BLS_RETRIEVAL_NOTE)',
+      'Stay inside the API tier’s daily allowance — 25 queries keyless, 500 with a registered key renewed yearly',
+    ],
+    reviewedAt: '2026-12-16',
     review: 'seeded',
     confidence: 'high',
   },
@@ -1044,14 +1052,23 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     // the Linking Policy (/about/policies-and-information/linking, last modified 2018-05-09), the
     // Policies and Information page and the Guidelines for Citing BEA. Its copyright-policy address
     // answers 404; the linking policy carries the statement.
-    // NOT FETCHED AT RUNTIME: the GDP and PCE dates are copied by hand into lib/data/releaseCalendar.ts.
+    // READ AGAIN 2026-12-16 (T-485, D253), also from a cloud session: the BEA API Terms of Service
+    // Agreement (apps.bea.gov/API/_pdf/bea_api_tos.pdf, in full), because the API is now FETCHED AT
+    // RUNTIME: apps.bea.gov serves real GDP growth (NIPA T10101) to /live-data/economic-indicators,
+    // behind a free registered BEA_API_KEY. The release DATES are still copied by hand into
+    // lib/data/releaseCalendar.ts, as before.
     domain: 'bea.gov',
     name: 'U.S. Bureau of Economic Analysis',
-    verdict: 'approved',
-    termsUrl: 'https://www.bea.gov/about/policies-and-information/linking',
+    verdict: 'conditional',
+    termsUrl: 'https://apps.bea.gov/API/_pdf/bea_api_tos.pdf',
     finding:
-      'Linking Policy, read 2026-11-07: "unless stated otherwise, the information posted on the BEA Web site is in the public domain and may be used or reproduced without specific permission. A citation such as "Source: U.S. Bureau of Economic Analysis" would be appreciated." "As a U.S. Government agency, BEA is not permitted to endorse or recommend any commercial products or services"; a reference must not suggest an endorsement. The logo may be used only to identify a link, and is not used. Nothing on automated access. Used for the GDP and PCE (Personal Income and Outlays) release dates only, copied by hand; every surface showing them names BEA.',
-    reviewedAt: '2026-11-07',
+      'Public domain with citation, as read 2026-11-07 ("the information posted on the BEA Web site is in the public domain and may be used or reproduced without specific permission"). API Terms of Service Agreement, read 2026-12-16: use is granted to "search, display, analyze, retrieve, view and otherwise ‘get’ information from BEA data", with no commercial restriction. CONDITION: "All services, which utilize or access the API, should display the following notice prominently within the application: ‘This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA.’" — rendered verbatim wherever BEA figures show (BEA_NOTICE, held by test). The BEA name must not imply endorsement; content must not be modified and still claimed as BEA’s; limits may apply and circumventing them can be blocked (none are stated numerically).',
+    conditions: [
+      'Display, prominently and verbatim: "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA." (BEA_NOTICE)',
+      'Never imply BEA endorsement; never modify content and still attribute it to BEA',
+      'Register for the free BEA_API_KEY and respect any limits BEA sets',
+    ],
+    reviewedAt: '2026-12-16',
     review: 'seeded',
     confidence: 'high',
   },
