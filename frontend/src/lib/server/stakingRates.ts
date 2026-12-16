@@ -147,16 +147,16 @@ export interface StakingRatesResponse {
 //   order-of-magnitude answer, which is what the UI's own disclosure says.
 const FALLBACK: Record<string, number> = {
   // ETH liquid staking
-  lido_eth:        2.28,
-  rocketpool_eth:  2.35,
+  lido_eth:        2.2,
+  rocketpool_eth:  2.17,
   ankr_eth:        0.36,
   coinbase_eth:    3.2,
   kraken_eth:      3.5,
   binance_eth:     3.1,
 
   // Solana
-  marinade_sol:    5.77,
-  jito_sol:        5,
+  marinade_sol:    5.76,
+  jito_sol:        4.81,
   native_sol:      6.5,   // generic Solana native staking
 
   // Cosmos / ATOM. stride_atom, stride_inj and stride_tia went 2026-10-14: Stride is
@@ -203,38 +203,38 @@ const FALLBACK: Record<string, number> = {
 
   // ── Liquid-staking / restaking protocols (live via DeFiLlama Yields) ────────
   // ETH LSTs & restaking
-  frax_eth:         2.63,
-  stakewise_eth:    2.55,
-  stader_eth:       1.89,
+  frax_eth:         2.94,
+  stakewise_eth:    2.28,
+  stader_eth:       2.17,
   swell_eth:        0.64,
-  renzo_eth:        2.53,
-  kelp_eth:         2.94,
-  puffer_eth:       2.32,
-  origin_eth:       2.57,
-  bedrock_eth:      2.18,
-  etherfi_eth:      3.24,
+  renzo_eth:        2.61,
+  kelp_eth:         2.39,
+  puffer_eth:       2.51,
+  origin_eth:       2.65,
+  bedrock_eth:      2.66,
+  etherfi_eth:      2.31,
   // Solana LSTs
-  sanctum_sol:      5.7,
+  sanctum_sol:      5.56,
   ankr_sol:         6.2,
   // Avalanche LSTs
-  benqi_avax:       3.14,
+  benqi_avax:       3.32,
   ankr_avax:        0.21,
   // Polygon / BNB LSTs
   stader_matic:     3.45,
   stader_bnb:       5.0,
-  ankr_bnb:         0.57,
+  ankr_bnb:         0.74,
   // Cosmos LSTs. pstake_atom, pstake_bnb and quicksilver_atom went 2026-11-01 (D178):
   // pSTAKE closed its liquid staking after 2025-12-31 and Quicksilver was exploited and
   // wound down in June 2026, so there is no rate to publish; the catalog marks both defunct.
   // Polkadot / Kusama LSTs
-  bifrost_dot:     3.15,
-  bifrost_ksm:     8.05,
+  bifrost_dot:     3.11,
+  bifrost_ksm:     10.25,
   // Bitcoin LST
-  lombard_btc:      1.74,
+  lombard_btc:      2.15,
 }
 
 /** When the FALLBACK_MEASURED keys were read from live upstreams. */
-const FALLBACK_MEASURED_ON = '2026-12-07'
+const FALLBACK_MEASURED_ON = '2026-12-16'
 
 /**
  * How long a measured reading stays worth publishing. Owner decision 2026-09-18.
