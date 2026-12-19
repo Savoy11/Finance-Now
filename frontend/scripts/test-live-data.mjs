@@ -1023,6 +1023,28 @@ const tests = [
     return `${reachable}/${total} feeds reachable, ${bills} bills listed`
   }},
 
+  // T-485 (D253): BLS CPI + unemployment (keyless; the 25/day allowance is per
+  // IP, so a shared cloud egress can arrive spent — the route passes the BLS's
+  // own refusal message through, which is honest, not broken) and BEA real GDP
+  // growth (key-gated on BEA_API_KEY). The Fed-decisions card reads a hand-kept
+  // table and needs no route, so it is not checked here.
+  { group: 'macro', path: '/live-data/economic-indicators', name: 'economic-indicators (BLS + BEA)', check: (j) => {
+    const legs = [
+      ['inflation', j.inflation],
+      ['unemployment', j.unemployment],
+      ['gdpGrowth', j.gdpGrowth],
+    ]
+    const live = legs.filter(([, s]) => s?.ok).map(([n]) => n)
+    const down = legs.filter(([, s]) => !s?.ok).map(([n, s]) => `${n}: ${s?.reason ?? 'no reason given'}`)
+    if (j.gdpGrowth?.configured === false && live.length === 2) {
+      return unconfigured(`BLS live (${live.join(', ')}); GDP needs BEA_API_KEY (honestly reported)`)
+    }
+    if (live.length === 0) throw new Error(`no leg answered — ${down.join(' · ')}`)
+    if (down.length > 0) return fallback(`${live.length}/3 live (${live.join(', ')}); ${down.join(' · ')}`)
+    const latest = j.inflation?.latest
+    return `3/3 live; CPI 12-month ${latest?.value}% (${latest?.period})`
+  }},
+
   { group: 'macro', path: '/live-data/fx-rates', name: 'fx-rates (ECB official tier)', check: (j) => {
     if (!j.ok) throw new Error(j.error ?? 'not ok')
     const n = Object.keys(j.rates ?? {}).length

@@ -285,6 +285,16 @@ export const DATA_METHODS: readonly MethodSection[] = [
     ],
   },
   {
+    id: 'economic-cycle',
+    title: 'Economic-cycle readings',
+    decided: '2026-12-16',
+    paragraphs: [
+      'The 12-month inflation figure is worked out here from the Consumer Price Index for All Urban Consumers, using the unadjusted index, as the Bureau of Labor Statistics’ own headline figure is: a month’s index divided by the same month’s a year earlier, less one. The unemployment rate and quarterly GDP growth are shown as the BLS and the Bureau of Economic Analysis publish them, never recomputed.',
+      'The Fed’s target-range decisions are copied by hand from the Federal Reserve Board’s own press releases, with the date the whole table was last checked shown on the page. Every scheduled meeting’s outcome since 2022 is listed, holds included, because a hold is a decision too.',
+      'The cycle page gives no verdict on which phase the economy is in: its diagram is the textbook shape with no marker for today, because recessions are dated only in hindsight, sometimes more than a year after the fact. Its record of named past periods states what happened, each figure with its source and date, and the index moves are worked out from the dated closing levels shown beside them. None of it is a forecast.',
+    ],
+  },
+  {
     id: 'tracked-gains-income',
     title: 'Tracked portfolios: gains and income',
     decided: '2026-11-10',

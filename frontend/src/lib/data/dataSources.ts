@@ -570,6 +570,24 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'Congress.gov’s own public feeds (T-481, D250): bills presented to the President, bills on the House and Senate floor, and the week’s most-viewed bills. Bill events with links, not news articles — the news routes’ legislation tagging (T-480) is a separate, text-only classifier. Each bill links to its congress.gov page and every surface names Congress.gov.',
   },
   {
+    id: 'economic-indicators', surface: 'Economic indicators (cycle page)', module: 'macro',
+    route: '/live-data/economic-indicators', status: 'live',
+    providers: [
+      { name: 'U.S. Bureau of Labor Statistics', host: 'api.bls.gov', url: 'https://www.bls.gov/developers/', role: 'primary', auth: 'none' },
+      { name: 'U.S. Bureau of Economic Analysis', host: 'apps.bea.gov', url: 'https://apps.bea.gov/API/signup/', role: 'primary', auth: 'key' },
+      // Not fetched: the Fed's rate decisions are a hand-copied table
+      // (lib/data/fedDecisions.ts), named so the Board's reuse terms stay under
+      // the same check as every fetched source — the market-calendar pattern.
+      { name: 'Federal Reserve Board', host: 'www.federalreserve.gov', url: 'https://www.federalreserve.gov/newsevents/pressreleases.htm', role: 'primary', auth: 'none' },
+    ],
+    staticData: [
+      'lib/data/fedDecisions.ts (every scheduled FOMC outcome since 2022 + the March 2020 anchor, copied from the Board’s releases; 90-day review clock)',
+      'lib/data/pastCycles.ts (named past periods with dated, sourced figures; yearly review clock)',
+    ],
+    cadence: '6h revalidate — the keyless BLS tier is 25 queries a day per IP, a terms condition (D253)',
+    notes: 'T-485 (D253). The CPI index and the unemployment rate from the BLS Public Data API (keyless v1; a free registered BLS_API_KEY moves to v2 and 500 queries a day), real GDP growth from the BEA Data API (BEA_API_KEY, free registration, required for every BEA request). The 12-month inflation figure is worked out here from the CPI index, the BLS’s own headline convention; unemployment and GDP growth are shown as published. BLS asks API users to cite the retrieval date and carry its cannot-vouch statement; BEA requires its verbatim notice — both render on the cycle page. The three legs are independent (allSettled), so a spent BLS allowance leaves GDP and the hand-kept Fed table standing.',
+  },
+  {
     id: 'futures-curve', surface: 'Futures term structure (forward curve)', module: 'macro',
     route: '/live-data/futures-curve', status: 'unavailable',
     providers: [{ name: 'None — no reachable source quotes dated contract months', role: 'primary', auth: 'none' }],
