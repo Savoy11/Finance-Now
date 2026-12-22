@@ -28,6 +28,8 @@ const PLACEMENTS: Record<FeatureNoticeId, string[]> = {
     'src/app/(dashboard)/funds/[symbol]/page.tsx', // Fee Drag Analyzer
     'src/components/markets/TaxEquivalentYieldCard.tsx',
     'src/components/portfolio/tracked/BenchmarkCompareCard.tsx', // the index-fund replay (T-473, D245)
+    'src/components/markets/BondLadderBuilder.tsx', // the bond-ladder calculator (T-486, D254)
+    'src/components/markets/AnnuityQuoteCard.tsx', // the annuity-quote calculator (T-486, D254)
   ],
   aiAnswers: [
     'src/components/agents/AssistantWidget.tsx',

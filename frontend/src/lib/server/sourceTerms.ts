@@ -1073,6 +1073,53 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     confidence: 'high',
   },
   {
+    // READ 2026-12-22 (T-486, D254) from a cloud session, so `seeded` until the owner marks it read:
+    // the Terms and Conditions for Web APIs (/legal-information/developers/web-api-terms/) and the
+    // general Terms & Conditions (/legal-information/terms/). The old securities-API doc page
+    // (/webapis/webapisecurities.htm) now only points at api-community.fiscal.treasury.gov, which
+    // renders nothing to a script; the TA_WS endpoint itself answers and its fields were read from a
+    // live response. FETCHED AT RUNTIME: www.treasurydirect.gov/TA_WS serves auction results and
+    // upcoming auctions to /live-data/treasury-auctions. The savings-bond rates and purchase limits
+    // are NOT fetched: they are page text under the general terms, copied by hand into
+    // lib/data/savingsBondRates.ts with the Bureau cited, the fedDecisions pattern.
+    domain: 'treasurydirect.gov',
+    name: 'TreasuryDirect (Bureau of the Fiscal Service)',
+    verdict: 'conditional',
+    termsUrl: 'https://www.treasurydirect.gov/legal-information/developers/web-api-terms/',
+    finding:
+      'Two documents with different reach. The Web API terms are permissive: the Fiscal Service APIs may be used "to develop a service or services to search, display, analyze, retrieve, view" its content, the Fiscal Service name may be used "to identify the source of the API content", content must not be modified "in any manner which could reasonably be interpreted" as misrepresenting it, access may be limited or blocked, and no key or registration is required. The GENERAL site terms are narrower for page material: "You may view, download and print material on this site for non-commercial personal use only", "you may not publicly display, perform, transmit, list, modify, reproduce, distribute", and "You should not assume anything on this site is necessarily in the public domain" — though government works "generally cannot be copyrighted" and the Bureau asks for credit. The auction feed rides the API terms; the hand-copied savings-bond rates (facts: the current I/EE rates, period and purchase limits) sit nearer the general terms, which is personal use before launch (D96) and a T-151 launch question after it.',
+    conditions: [
+      'Name TreasuryDirect / the Bureau of the Fiscal Service as the source wherever its figures show',
+      'Never modify API content in a way that could misrepresent it; respect the right-to-limit (the route caches)',
+      'Savings-bond rates are hand-copied page facts, never fetched by software; re-read the general-terms republication clause at launch (T-151)',
+    ],
+    reviewedAt: '2026-12-22',
+    review: 'seeded',
+    confidence: 'medium',
+  },
+  {
+    // READ 2026-12-22 (T-486, D254) from a cloud session, so `seeded` until the owner marks it read:
+    // the National Rates and Rate Caps page (/national-rates-and-rate-caps, monthly, third Monday) and
+    // the website policies page (/about/website-policies). NOT FETCHED AT RUNTIME: the monthly national
+    // deposit rates (CD terms 1–60 months) are copied by hand into lib/data/cdRates.ts, dated by the
+    // publication's own as-of date, because the publication is an HTML table with no machine-readable
+    // form and its figures carry a third-party source line.
+    domain: 'fdic.gov',
+    name: 'Federal Deposit Insurance Corporation',
+    verdict: 'conditional',
+    termsUrl: 'https://www.fdic.gov/about/website-policies',
+    finding:
+      'The National Rates and Rate Caps publication gives the national average deposit rate per CD term, published "every 3rd Monday of each month" from prior-month-end data. Its table carries, verbatim: "Source: S&P Capital IQ Pro; SNL Financial Data. Calculations: FDIC." — the averages are the FDIC\'s own calculation over licensed inputs. The policies page states no public-domain or reuse licence and no automated-access rule, and warns that "Permission to use copyrighted materials must be obtained from the original source and cannot be obtained from the FDIC." Nothing here is fetched by software: the figures are hand-copied monthly as dated facts with the FDIC named and its source line carried. Whether republishing the FDIC\'s published averages needs more than that credit is a counsel question (brief A18) — facts and government calculations are not copyrightable, but the inputs are licensed, so the cautious record is kept.',
+    conditions: [
+      'Never fetched by software — figures hand-copied from the monthly publication, dated by its own as-of date',
+      "Carry the FDIC's name and its verbatim source line (S&P Capital IQ Pro; SNL Financial Data; Calculations: FDIC) beside the figures",
+      'Counsel reviews the third-party-inputs question before launch (brief A18)',
+    ],
+    reviewedAt: '2026-12-22',
+    review: 'seeded',
+    confidence: 'medium',
+  },
+  {
     // READ 2026-12-09 (T-481, D250) from a cloud session, so `seeded` until the owner marks it read:
     // the Library of Congress legal page (loc.gov/legal) and congress.gov's robots.txt. congress.gov's
     // own help and legal pages answer a browser check to scripts ("Just a moment…"), so they could not
