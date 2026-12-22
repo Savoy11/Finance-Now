@@ -1045,6 +1045,21 @@ const tests = [
     return `3/3 live; CPI 12-month ${latest?.value}% (${latest?.period})`
   }},
 
+  // T-486 (D254): TreasuryDirect's TA_WS — recent auction results + upcoming
+  // auctions, keyless. The two legs are independent (allSettled), so one leg
+  // down is FALLBACK with the leg's own error, not a dead route. The savings
+  // bond and CD figures are hand-kept tables and need no route check.
+  { group: 'macro', path: '/live-data/treasury-auctions', name: 'treasury-auctions (TreasuryDirect)', check: (j) => {
+    if (!j.ok) throw new Error(`neither leg answered — results: ${j.resultsError ?? '?'} · upcoming: ${j.upcomingError ?? '?'}`)
+    const down = []
+    if (j.resultsError) down.push(`results: ${j.resultsError}`)
+    if (j.upcomingError) down.push(`upcoming: ${j.upcomingError}`)
+    if (down.length > 0) return fallback(`${down.join(' · ')}`)
+    if ((j.results?.length ?? 0) === 0) throw new Error('results leg answered with zero auctions in the window')
+    const kinds = [...new Set(j.results.map((r) => r.kind))].sort().join('/')
+    return `${j.results.length} results (${kinds}) + ${j.upcoming?.length ?? 0} upcoming${j.skipped ? `; ${j.skipped} skipped` : ''}`
+  }},
+
   { group: 'macro', path: '/live-data/fx-rates', name: 'fx-rates (ECB official tier)', check: (j) => {
     if (!j.ok) throw new Error(j.error ?? 'not ok')
     const n = Object.keys(j.rates ?? {}).length

@@ -326,6 +326,20 @@ export const DATA_METHODS: readonly MethodSection[] = [
     ],
   },
   {
+    id: 'bond-ladder',
+    title: 'Bond ladders, auctions, CDs and annuity quotes',
+    decided: '2026-12-22',
+    paragraphs: [
+      'A ladder rung priced as a Treasury reads the official daily par yield curve. A horizon that lands on a published maturity shows that published yield; one between two published maturities shows a straight line between them, and is labeled interpolated. No figure is extrapolated outside the curve.',
+      'A CD rung shows the FDIC\u2019s monthly national average deposit rate for the exact term, with its date — an average across all insured banks, which usually sits below actual offers, and the page says so. A term the FDIC does not publish shows no figure; a figure between two published terms is never worked out. The FDIC\u2019s own source line travels with every figure, which is copied by hand from the monthly publication, never fetched.',
+      'A fund rung shows the fund and its expense ratio and no yield, under the same rule as every fund yield: a yield is shown only where the fund\u2019s own site allows it to be read. A rate the reader types replaces any published figure and is labeled as typed.',
+      'The ladder\u2019s average rate is weighted by amount over the rungs that have a figure, and the page says what share of the money those rungs are. Auction figures are the Treasury\u2019s own published results: a bill\u2019s coupon-equivalent investment rate, a note or bond\u2019s high yield, a TIPS real yield, a floating-rate note\u2019s discount margin — each labeled as its own kind.',
+      'Savings-bond rates are copied by hand from the Treasury\u2019s pages with the period they apply to; the pages are not read by software, under their own terms.',
+      'An annuity quote\u2019s implied payout rate is the quoted yearly payments divided by the premium. It is not a yield — part of each payment is the premium coming back — and every surface showing it says so. The Treasury yields shown beside it are labeled as a different kind of figure, and the page draws no comparison verdict.',
+      'A mutual fund\u2019s minimum investment is read from the fund\u2019s own prospectus, with the filing named. An ETF has no stated minimum, because it is bought by the share; a minimum that has not been read is said in words, never shown as zero.',
+    ],
+  },
+  {
     id: 'missing-prices',
     title: 'When there is no live price',
     paragraphs: [

@@ -385,6 +385,8 @@ describe('which yields are shown (D166)', () => {
       'src/lib/data/curveSpreads.ts': 'Treasury curve (the 2s10s and 3m10y gaps over time, T-464)',
       'src/components/markets/YieldHistoryCard.tsx': 'Treasury curve (yield history and expected inflation, D202)',
       'src/components/markets/MacroPerformanceCards.tsx': "Treasury curve (the yield pages' Performance card reads the history's yieldPct, D247)",
+      'src/components/markets/BondLadderBuilder.tsx': 'Treasury curve (maps the par curve into the ladder planner, T-486)',
+      'src/components/markets/AnnuityQuoteCard.tsx': 'Treasury curve (the 10Y/30Y par yields labeled beside a payout rate, T-486)',
     }
     const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
       const p = join(dir, n)
