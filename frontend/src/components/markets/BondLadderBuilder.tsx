@@ -157,8 +157,9 @@ export function BondLadderBuilder() {
           </div>
 
           <ul className="space-y-2">
-            {plan.rungs.map((rung) => (
-              <li key={`${rung.year}-${rung.kind}`} className="rounded border border-border bg-bg-elevated p-3 text-xs space-y-1.5">
+            {/* The index belongs in the key: two rungs can share year and kind. */}
+            {plan.rungs.map((rung, i) => (
+              <li key={`${rung.year}-${rung.kind}-${i}`} className="rounded border border-border bg-bg-elevated p-3 text-xs space-y-1.5">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="text-sm font-semibold text-text-primary">{rung.year}</span>
                   <span className="text-text-secondary">{rung.kindLabel}</span>

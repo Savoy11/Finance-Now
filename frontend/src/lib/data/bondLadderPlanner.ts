@@ -278,7 +278,14 @@ export function buildLadderPlan(inputs: LadderInputs): LadderPlan {
     const horizonYears = choice.year - currentYear
     const fund = targetMaturityFund(choice.year, choice.kind)
     const needsFund = choice.kind in ETF_BOND_KIND
+    const fundMissing = needsFund && !fund
     const { figure, unavailable } = rungFigure(choice, horizonYears, curve)
+    // A fund rung in a year the shelf does not cover: the D166 line would point
+    // at a fund link that does not exist, so the missing fund is the reason —
+    // stated once, in the line that renders whether or not a rate was typed.
+    const kindInSentence =
+      LADDER_KIND_LABELS[choice.kind].charAt(0).toLowerCase() + LADDER_KIND_LABELS[choice.kind].slice(1)
+    const shelf = targetMaturityYears(choice.kind)
     return {
       year: choice.year,
       kind: choice.kind,
@@ -286,15 +293,18 @@ export function buildLadderPlan(inputs: LadderInputs): LadderPlan {
       amountUsd: amounts[i],
       horizonYears,
       figure,
-      figureUnavailable: figure ? null : unavailable,
+      figureUnavailable: figure
+        ? null
+        : fundMissing
+          ? 'No fund, so no published figure for this rung.'
+          : unavailable,
       fund:
         needsFund && fund
           ? { symbol: fund.symbol, name: fund.name, expenseRatioPct: fund.expenseRatioPct }
           : null,
-      atMaturity:
-        needsFund && !fund
-          ? `The catalog has no ${LADDER_KIND_LABELS[choice.kind].toLowerCase()} terminating in ${choice.year}.`
-          : AT_MATURITY[choice.kind],
+      atMaturity: fundMissing
+        ? `The catalog has no ${kindInSentence} terminating in ${choice.year} — its defined-maturity funds run ${shelf[0]}–${shelf[shelf.length - 1]}.`
+        : AT_MATURITY[choice.kind],
       taxCharacter: RUNG_TAX_CHARACTER[choice.kind],
     }
   })
