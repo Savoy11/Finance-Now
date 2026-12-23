@@ -21,7 +21,7 @@ import { writeFileSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { FUND_CATALOG } from '../src/lib/data/fundCatalog'
 import { fundRateSensitivity } from '../src/lib/utils/fundRateSensitivity'
-import { resolveFundSeries, listNportFilings, fetchNportReport } from '../src/lib/server/nport'
+import { resolveFundSeries, fetchNewestNportReport } from '../src/lib/server/nport'
 
 const OUT_JSON = path.resolve(process.cwd(), 'src/lib/data/bondFundDurations.generated.json')
 const WRAPPER = path.resolve(process.cwd(), 'src/lib/data/bondFundDurations.ts')
@@ -43,21 +43,11 @@ async function main() {
     try {
       const series = await resolveFundSeries(f.symbol)
       if (!series) { out[f.symbol] = { durationYears: null, asOf: null, reason: 'no EDGAR series for the ticker' }; console.log(`  — ${f.symbol}: no series`); continue }
-      const filings = await listNportFilings(series.seriesId, 4)
-      if (filings.length === 0) { out[f.symbol] = { durationYears: null, asOf: null, reason: 'no NPORT-P filing listed' }; console.log(`  — ${f.symbol}: no filing`); continue }
-      // The newest FILING is not always the newest PERIOD: an amendment
-      // (NPORT-P/A) of an old quarter can be filed yesterday — IBDV's newest
-      // filing on 2026-12-23 amended its 2023-04-30 period. Walk the recent
-      // filings and keep the report with the newest portfolio as-of date,
-      // stopping early once one is within a filing cycle (~200 days).
-      let report = await fetchNportReport(filings[0])
-      for (const ref of filings.slice(1)) {
-        const fresh = report.asOf && Date.now() - Date.parse(report.asOf) < 200 * 86_400_000
-        if (fresh) break
-        await sleep(PACE_MS)
-        const next = await fetchNportReport(ref)
-        if ((next.asOf ?? '') > (report.asOf ?? '')) report = next
-      }
+      // Newest PERIOD, not newest filing (the IBDV amendment trap): the shared
+      // helper walks recent filings and keeps the newest as-of date.
+      const newest = await fetchNewestNportReport(series.seriesId, { pauseMs: PACE_MS })
+      if (!newest) { out[f.symbol] = { durationYears: null, asOf: null, reason: 'no NPORT-P filing listed' }; console.log(`  — ${f.symbol}: no filing`); continue }
+      const report = newest.report
       const s = fundRateSensitivity(report.rateRisk, report.netAssets, report.asOf)
       if (!s) { out[f.symbol] = { durationYears: null, asOf: report.asOf, reason: 'filing carries no usable interest-rate risk section' }; console.log(`  — ${f.symbol}: no rate risk (asOf ${report.asOf})`); continue }
       out[f.symbol] = { durationYears: Math.round(s.durationYears * 100) / 100, asOf: s.asOf, reason: null }

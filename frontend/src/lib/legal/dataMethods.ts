@@ -168,8 +168,8 @@ export const DATA_METHODS: readonly MethodSection[] = [
     id: 'bond-duration',
     title: 'Bond fund duration',
     paragraphs: [
-      'A bond fund’s duration comes from its own quarterly holdings filing (Form N-PORT): the sum of its holdings’ dollar value of one basis point (DV01), as a positive number, divided by the fund’s net assets, times 10,000. A fund whose filing has no interest-rate section shows no duration.',
-      'The bond fund explorer on Bonds & Rates shows the same figure for every catalog bond fund at once, read in bulk offline from each fund’s newest filed period and dated by that filing — an amendment of an old quarter filed recently is never taken for a new reading. The bulk read’s own date is shown with the table.',
+      'A bond fund’s duration comes from its own quarterly holdings filing (Form N-PORT): the sum of its holdings’ dollar value of one basis point (DV01), as a positive number, divided by the fund’s net assets, times 10,000. A fund whose filing has no interest-rate section shows no duration. The filing read is the one covering the newest period, not simply the newest filing — an amendment of an old quarter filed recently is never taken for a new reading — and that rule also decides which filing the fund page’s holdings and country splits come from.',
+      'The bond fund explorer on Bonds & Rates shows the same figure for every catalog bond fund at once, read in bulk offline by the same rule and dated by each fund’s filing. The bulk read’s own date is shown with the table.',
     ],
   },
   {

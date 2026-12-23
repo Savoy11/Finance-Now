@@ -175,8 +175,12 @@ frontend/src/
 │       │                            #   FMP-screener universe (paid) with curated fallback now only feeds search + the outlier scan
 │       ├── stock-outliers/route.ts  # Sector-relative z-score outliers over the universe (cheap/expensive/highYield/high-lowBeta) — backs the Equity Screener agent
 │       ├── fund-holdings/route.ts   # Full ETF/fund portfolio: SEC N-PORT direct (keyless, authoritative) → FMP → catalog.
-│                                   #   Also derives the stock/bond/cash asset mix from N-PORT assetCat (NT9)
-│       ├── fund-holdings-history/route.ts # Quarter-over-quarter holdings diff from N-PORT filings (EDGAR direct; FMP fallback)
+│                                   #   Also derives the stock/bond/cash asset mix from N-PORT assetCat (NT9).
+│                                   #   Reads the newest filed PERIOD via fetchNewestNportReport, never filings[0]
+│                                   #   (the IBDV amendment trap, T-487) — the duration card reads this too
+│       ├── fund-holdings-history/route.ts # Quarter-over-quarter holdings diff from N-PORT filings (EDGAR direct; FMP fallback);
+│                                   #   each filing's quarter label is verified against its own repPdDate, so a
+│                                   #   recent amendment of an old quarter is refiled under its true quarter
 │       ├── fund-prospectus/route.ts # T-420 item 2: the share class's summary prospectus (497K) filed with its latest
 │                                   #   annual 485BPOS, else that 485BPOS; keyless EDGAR. Not the newest 497K: that can
 │                                   #   be a supplement (FXAIX, 2025-11-10). SPY/GLD file neither, and get no link

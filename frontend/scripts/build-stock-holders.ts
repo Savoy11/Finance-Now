@@ -34,7 +34,7 @@ import { FUND_CATALOG } from '../src/lib/data/fundCatalog'
 import { parseExchangeFile, selectCommonListings, type SecListing } from '../src/lib/data/secListings'
 import FUND_FACTS from '../src/lib/data/fundFacts.generated.json'
 import { fetchTickerCikMap } from '../src/lib/server/edgar'
-import { resolveFundSeries, listNportFilings, fetchNportReport } from '../src/lib/server/nport'
+import { resolveFundSeries, fetchNewestNportReport } from '../src/lib/server/nport'
 import {
   classWordFor, nameMatches, resolveListed, type F13CusipEvidence, type HoldingForCusip,
 } from './lib/stockCusips'
@@ -96,9 +96,10 @@ async function sweepFunds() {
     try {
       const series = await resolveFundSeries(fund.symbol)
       if (!series) { fundsSkipped.push({ symbol: fund.symbol, reason: 'not in the SEC fund ticker map' }); continue }
-      const filings = await listNportFilings(series.seriesId, 1)
-      if (filings.length === 0) { fundsSkipped.push({ symbol: fund.symbol, reason: 'no N-PORT filing (UITs such as SPY file none)' }); continue }
-      const report = await fetchNportReport(filings[0])
+      // Newest PERIOD, not newest filing (the IBDV amendment trap, T-487).
+      const newest = await fetchNewestNportReport(series.seriesId, { pauseMs: EDGAR_PAUSE_MS })
+      if (!newest) { fundsSkipped.push({ symbol: fund.symbol, reason: 'no N-PORT filing (UITs such as SPY file none)' }); continue }
+      const report = newest.report
       if (!report.asOf) { fundsSkipped.push({ symbol: fund.symbol, reason: 'filing carries no report date' }); continue }
       fundsRead++
       for (const h of report.holdings) {
