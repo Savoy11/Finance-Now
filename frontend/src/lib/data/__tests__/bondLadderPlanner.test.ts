@@ -146,7 +146,21 @@ describe('buildLadderPlan', () => {
       rungs: [{ year: 2040, kind: 'corporate-etf' }],
     })
     expect(p.rungs[0].fund).toBeNull()
-    expect(p.rungs[0].atMaturity).toContain('no corporate maturity etf terminating in 2040')
+    expect(p.rungs[0].atMaturity).toContain('no corporate maturity ETF terminating in 2040')
+    expect(p.rungs[0].atMaturity).toContain('2027–2035')
+    // The D166 line points a reader at the fund's page — with no fund there is
+    // no page, so the no-figure reason must be the missing fund, not D166.
+    expect(p.rungs[0].figureUnavailable).toBe('No fund, so no published figure for this rung.')
+    expect(p.rungs[0].figureUnavailable).not.toContain('D166')
+  })
+
+  it('a typed rate on a fundless rung still figures, with the no-fund fact kept', () => {
+    const p = buildLadderPlan({
+      amountUsd: 1000, currentYear: 2026, curve: CURVE,
+      rungs: [{ year: 2040, kind: 'corporate-etf', typedRatePct: 5.5 }],
+    })
+    expect(p.rungs[0].figure?.basis).toBe('typed')
+    expect(p.rungs[0].atMaturity).toContain('no corporate maturity ETF terminating in 2040')
   })
 })
 
