@@ -1060,6 +1060,21 @@ const tests = [
     return `${j.results.length} results (${kinds}) + ${j.upcoming?.length ?? 0} upcoming${j.skipped ? `; ${j.skipped} skipped` : ''}`
   }},
 
+  // T-487 (D256): ICE BofA index yields via the FRED API, key-gated on
+  // FRED_API_KEY. Without the key, configured:false is the designed answer —
+  // UNCONFIGURED, never FAIL (D21). With it, every row should carry both
+  // figures; a failed series nulls its own figure and is named in `failed`.
+  { group: 'macro', path: '/live-data/bond-yields', name: 'bond-yields (ICE BofA via FRED)', check: (j) => {
+    if (!j.ok) throw new Error(j.error ?? 'not ok')
+    if (!j.configured) return unconfigured('needs FRED_API_KEY (free registration) — honestly reported')
+    const rows = j.rows ?? []
+    if (rows.length === 0) throw new Error('configured but zero rows')
+    const figured = rows.filter((r) => r.effectiveYield && r.yieldToWorst).length
+    if ((j.failed?.length ?? 0) > 0) return fallback(`${figured}/${rows.length} rows whole; failed series: ${j.failed.join(', ')}`)
+    const corp = rows.find((r) => r.id === 'corp-all')
+    return `${rows.length} rows live; IG corporate EY ${corp?.effectiveYield?.valuePct}% / YTW ${corp?.yieldToWorst?.valuePct}% (${corp?.effectiveYield?.asOf})`
+  }},
+
   { group: 'macro', path: '/live-data/fx-rates', name: 'fx-rates (ECB official tier)', check: (j) => {
     if (!j.ok) throw new Error(j.error ?? 'not ok')
     const n = Object.keys(j.rates ?? {}).length

@@ -1120,6 +1120,29 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     confidence: 'medium',
   },
   {
+    // READ 2026-12-23 (T-487, D256) from a cloud session, so `seeded` until the owner marks it read:
+    // the FRED® API Terms of Use (fred.stlouisfed.org/docs/api/terms_of_use.html, in full) and the
+    // ICE Data terms block that the ICE BofA series carry in their own `notes` field (read from a
+    // live /fred/series response for BAMLC0A0CMEY). FETCHED AT RUNTIME: api.stlouisfed.org serves
+    // the ICE BofA bond-index yields (effective yield + semi-annual yield to worst) to
+    // /live-data/bond-yields, behind a free registered FRED_API_KEY.
+    domain: 'stlouisfed.org',
+    name: 'FRED® API (Federal Reserve Bank of St. Louis) — ICE BofA bond indices',
+    verdict: 'conditional',
+    termsUrl: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html',
+    finding:
+      'Two layers with different reach. The FRED API terms require, verbatim and prominently: "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." — rendered wherever the figures show (FRED_API_NOTICE, held by test); proprietary notices affixed to data must not be removed; an application for other users must link these terms in its own terms of use (a launch step for the (legal) pages); and "Before using data series owned by third parties for anything other than your own personal use, you must contact the data owner to obtain permission. The Federal Reserve Bank of St. Louis cannot give you such permission." The ICE BofA series are exactly such third-party series, and their notes state: "Copyright, 2023, ICE Data Indices. Reproduction of this data in any form is prohibited except with the prior written permission of ICE Data Indices." and that end-of-day index values and statistics ("Top Level Data") "are being provided for your internal use only and you are not authorized or permitted to publish, distribute or otherwise furnish Top Level Data to any third-party without prior written approval of ICE Data", with ICE enforceable as a third-party beneficiary. Before launch this is personal use (D96); AT LAUNCH the figures reach third parties, so the launch step is ICE Data Indices\u2019 prior written approval or the card is dropped — the Marketaux shape (T-151).',
+    conditions: [
+      'Display, prominently and verbatim: "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." (FRED_API_NOTICE)',
+      'Carry the ICE copyright line with the figures and never remove affixed proprietary notices (ICE_COPYRIGHT_NOTICE)',
+      'ICE "Top Level Data" is internal-use-only: showing it to anyone but the owner needs ICE Data Indices\u2019 prior written approval — a hard launch step (T-151), or the surface is dropped at launch',
+      'Free registered FRED_API_KEY; stay inside reasonable bandwidth; link the FRED API Terms of Use from the app\u2019s own terms at launch',
+    ],
+    reviewedAt: '2026-12-23',
+    review: 'seeded',
+    confidence: 'high',
+  },
+  {
     // READ 2026-12-09 (T-481, D250) from a cloud session, so `seeded` until the owner marks it read:
     // the Library of Congress legal page (loc.gov/legal) and congress.gov's robots.txt. congress.gov's
     // own help and legal pages answer a browser check to scripts ("Just a moment…"), so they could not

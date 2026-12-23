@@ -1,0 +1,270 @@
+{
+ "builtOn": "2026-12-23",
+ "funds": {
+  "BND": {
+   "durationYears": 5.55,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "AGG": {
+   "durationYears": 5.76,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "BNDX": {
+   "durationYears": 6.5,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IAGG": {
+   "durationYears": 5.91,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "BWX": {
+   "durationYears": 6.74,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "EMB": {
+   "durationYears": 5.98,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "VWOB": {
+   "durationYears": 6.39,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "MUB": {
+   "durationYears": 6.97,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "VTEB": {
+   "durationYears": 7.08,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "TFI": {
+   "durationYears": 6.29,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "TLT": {
+   "durationYears": 15.08,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "IEF": {
+   "durationYears": 6.99,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "SHY": {
+   "durationYears": 1.84,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "IEI": {
+   "durationYears": 4.27,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "SGOV": {
+   "durationYears": 0.11,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "BIL": {
+   "durationYears": 0.16,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "LQD": {
+   "durationYears": 7.75,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "HYG": {
+   "durationYears": 1.74,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "TIP": {
+   "durationYears": 6.32,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "VCSH": {
+   "durationYears": 2.68,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "VMBS": {
+   "durationYears": 5.39,
+   "asOf": "2026-08-31",
+   "reason": null
+  },
+  "VTIP": {
+   "durationYears": 2.28,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "EMLC": {
+   "durationYears": 5.3,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "BKLN": {
+   "durationYears": null,
+   "asOf": "2026-08-31",
+   "reason": "filing carries no usable interest-rate risk section"
+  },
+  "IBTH": {
+   "durationYears": 0.9,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTI": {
+   "durationYears": 1.79,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTJ": {
+   "durationYears": 2.65,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTK": {
+   "durationYears": 3.59,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTL": {
+   "durationYears": 4.37,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTM": {
+   "durationYears": 5.18,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTO": {
+   "durationYears": 5.82,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTP": {
+   "durationYears": 6.54,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBTQ": {
+   "durationYears": 7.17,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDS": {
+   "durationYears": 0.81,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDT": {
+   "durationYears": 1.69,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDU": {
+   "durationYears": 2.56,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDV": {
+   "durationYears": 3.43,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDW": {
+   "durationYears": 4.22,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDX": {
+   "durationYears": 4.95,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDY": {
+   "durationYears": 5.53,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBDZ": {
+   "durationYears": 6.16,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBCA": {
+   "durationYears": 6.86,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMP": {
+   "durationYears": 0.8,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMQ": {
+   "durationYears": 1.62,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMR": {
+   "durationYears": 2.49,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMS": {
+   "durationYears": 3.46,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMT": {
+   "durationYears": 4.36,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMU": {
+   "durationYears": 5.19,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMV": {
+   "durationYears": 5.97,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMW": {
+   "durationYears": 6.72,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "IBMX": {
+   "durationYears": 7.36,
+   "asOf": "2026-07-31",
+   "reason": null
+  },
+  "VBTLX": {
+   "durationYears": 5.55,
+   "asOf": "2026-09-30",
+   "reason": null
+  },
+  "PIMIX": {
+   "durationYears": 6.13,
+   "asOf": "2026-06-30",
+   "reason": null
+  }
+ }
+}

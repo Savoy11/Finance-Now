@@ -20,7 +20,7 @@ Integrations page.
 > ⚠ **Part of the registry is still `seeded`, and that is a deliberate,
 > visible state — not a claim of review.** It was authored in an environment whose
 > network policy blocked every publisher and provider host at the gateway, so no
-> terms document could be opened. **25 of 81 entries** are still starting positions (the two added 2026-12-22 — TreasuryDirect and the FDIC, T-486 — were read from a cloud session, so `seeded` until the owner ratifies)
+> terms document could be opened. **26 of 82 entries** are still starting positions (the two added 2026-12-22 — TreasuryDirect and the FDIC, T-486 — and FRED/ICE BofA, added 2026-12-23 (T-487), were read from a cloud session, so `seeded` until the owner ratifies)
 (the 79th, **Congress.gov**, was added 2026-12-09 under T-481 for the In Congress card's bill
 feeds: read from a cloud session that day, and the site's own help/legal pages answer a browser
 check to scripts, so the owner's browser read is still owed)
