@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { clsx } from 'clsx'
-import { ExternalLink, Percent } from 'lucide-react'
+import { Percent } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SourceLine } from '@/components/ui/SourceLine'
 import { MetricCard } from '@/components/ui/MetricCard'
@@ -12,11 +12,12 @@ import { LineChart } from '@/components/charts/LineChart'
 import { YieldHistoryCard } from '@/components/markets/YieldHistoryCard'
 import { YieldGapHistoryCard } from '@/components/markets/YieldGapHistoryCard'
 import { MacroCalendarCard } from '@/components/markets/MacroCalendarCard'
+import { BondIndexYieldsCard } from '@/components/markets/BondIndexYieldsCard'
+import { BondExplorer } from '@/components/markets/BondExplorer'
 import { REAL_MATURITIES } from '@/lib/data/yieldHistory'
 import {
-  BOND_ETF_SHELF_GROUPS, RATES_CATALOG, RATES_CATEGORY_INFO, formatRatesQuote,
+  RATES_CATALOG, RATES_CATEGORY_INFO, formatRatesQuote,
 } from '@/lib/data/ratesCatalog'
-import { getFund } from '@/lib/data/fundCatalog'
 import { STALE_TIME_SHORT, STALE_TIME_LONG } from '@/lib/constants'
 import type { YieldCurveResponse } from '@/app/live-data/treasury-yield-curve/route'
 
@@ -93,7 +94,7 @@ export function RatesClient() {
         </div>
         <PageHeader
           title="Bonds & Rates"
-          subtitle="The official treasury curve, daily yields and expected inflation, futures, and the bond ETF shelf"
+          subtitle="The official treasury curve, daily yields and expected inflation, futures, index yields by bond type, and the bond fund explorer"
           description="The yield curve below is the US Treasury's official daily par curve — 13 maturities, not an approximation. The yields are its daily readings; bond futures quote live intraday. Individual corporate and municipal bond quotes are licensed data with no free source, so this page deliberately does not show them."
         />
       </div>
@@ -222,8 +223,8 @@ export function RatesClient() {
       </div>
 
       {/* Live instruments */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-        <div className="xl:col-span-2 rounded-card border border-border bg-bg-card overflow-hidden">
+      <div className="grid grid-cols-1 gap-4">
+        <div className="rounded-card border border-border bg-bg-card overflow-hidden">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-sm font-medium text-text-secondary">Yields &amp; Futures</h2>
           </div>
@@ -284,41 +285,20 @@ export function RatesClient() {
           </p>
         </div>
 
-        {/* Bond ETF shelf */}
-        <div className="rounded-card border border-border bg-bg-card p-4 self-start">
-          <h2 className="text-sm font-medium text-text-secondary mb-3">Bond ETF Shelf</h2>
-          {/* Grouped by type (W3-8): the flat list hid the categories people
-              actually look for — the owner read it as corporate/junk/muni/
-              international being absent when all four were present. */}
-          <div className="space-y-3">
-            {BOND_ETF_SHELF_GROUPS.map((group) => (
-              <div key={group.label}>
-                <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">{group.label}</h3>
-                <div className="space-y-1.5">
-                  {group.funds.map(({ symbol, role }) => {
-                    const fund = getFund(symbol)
-                    if (!fund) return null
-                    return (
-                      <Link key={symbol} href={`/funds/${symbol.toLowerCase()}`} className="flex items-start gap-2.5 text-xs group">
-                        <span className="font-mono font-semibold text-text-primary group-hover:text-accent-blue transition-colors w-10 shrink-0">{symbol}</span>
-                        <span className="text-text-muted flex-1 leading-snug">{role}</span>
-                        <ExternalLink size={11} className="text-text-muted group-hover:text-accent-blue transition-colors shrink-0 mt-0.5" aria-hidden />
-                      </Link>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 pt-3 border-t border-border/60 text-[11px] text-text-muted leading-relaxed">
-            The practical way to own duration or credit without a bond desk. Full fund pages live in ETFs &amp; Funds.
-          </p>
-        </div>
       </div>
+
+      {/* Index yields by bond type + the bond fund explorer (T-487, D256).
+          Together they replaced the hand-curated Bond ETF Shelf: the explorer
+          covers every catalog bond fund with sortable figures, so a role list
+          over a subset had nothing left to add. BOND_ETF_SHELF_GROUPS stays in
+          ratesCatalog.ts as the record. */}
+      <BondIndexYieldsCard />
+      <BondExplorer />
 
       <p className="text-[11px] text-text-muted text-center leading-relaxed">
         Yield curve, yields and expected inflation: US Treasury (official daily par and real par rates). Futures via the suite&rsquo;s live
-        quote route. Individual bond quotes (CUSIPs) require licensed data and are intentionally absent.
+        quote route. Index yields: ICE BofA indices via FRED&reg;. Fund durations: each fund&rsquo;s own SEC filing.
+        Individual bond quotes (CUSIPs) require licensed data and are intentionally absent.
       </p>
     </div>
   )

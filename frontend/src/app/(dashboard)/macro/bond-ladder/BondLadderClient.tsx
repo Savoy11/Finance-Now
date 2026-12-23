@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Layers } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { BondLadderBuilder } from '@/components/markets/BondLadderBuilder'
@@ -36,6 +37,11 @@ export function BondLadderClient() {
       </div>
       <BondTypesCard />
       <AnnuityQuoteCard />
+      <p className="text-[11px] text-text-muted text-center leading-relaxed">
+        Current index yields by bond type, and every catalog bond fund with its duration, fee and maturity
+        year, are on{' '}
+        <Link href="/macro/rates" className="text-accent-blue hover:underline">Bonds &amp; Rates</Link>.
+      </p>
     </div>
   )
 }

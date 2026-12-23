@@ -101,9 +101,10 @@ export function LineChart({
           <Legend wrapperStyle={{ fontSize: '12px', color: CHART_THEME.axis }} />
         )}
 
-        {referenceAreas?.map((ra) => (
+        {/* The index belongs in the key: two one-day areas can share x1 and x2. */}
+        {referenceAreas?.map((ra, i) => (
           <ReferenceArea
-            key={`${ra.x1}-${ra.x2}`}
+            key={`${ra.x1}-${ra.x2}-${i}`}
             x1={ra.x1}
             x2={ra.x2}
             fill={ra.color ?? '#ef4444'}

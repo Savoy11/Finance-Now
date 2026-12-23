@@ -597,6 +597,15 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'T-486 (D254). The TA_WS securities endpoints: recent auction results (high rate or yield, CUSIP, issue and maturity dates) and upcoming auctions by security type. Keyless under the Fiscal Service Web API terms, which ask that the source be named and content not be misrepresented; the Fiscal Service is cited wherever the figures show.',
   },
   {
+    id: 'bond-yields', surface: 'Bond index yields by type (effective yield + yield to worst)', module: 'macro',
+    route: '/live-data/bond-yields', status: 'live',
+    providers: [
+      { name: 'FRED® API (ICE BofA bond indices)', host: 'api.stlouisfed.org', url: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html', role: 'primary', auth: 'key' },
+    ],
+    cadence: '6h revalidate — the indices publish one reading a working day',
+    notes: 'T-487 (D256). ICE BofA index effective yield and semi-annual yield to worst for investment-grade corporate (overall, AA, BBB, and six maturity buckets 1–3Y to 15+Y), high yield (overall, BB, B, CCC & lower) and emerging-market corporate bonds, from the FRED API behind a free registered FRED_API_KEY (env-only). Each figure is dated by its own observation. The FRED endorsement notice and the ICE copyright line render with the figures; ICE’s notes grant the data for internal use only, so the launch step is ICE Data Indices’ written approval or the card is dropped (sourceTerms entry; T-151). Municipal indices have no free series there — stated on the card; muni funds carry their own figures.',
+  },
+  {
     id: 'bond-ladder', surface: 'Bond ladder planner · savings bonds · CD rates', module: 'macro',
     route: '/macro/bond-ladder (page; reads treasury-yield-curve + treasury-auctions + the tables below)', status: 'live',
     providers: [

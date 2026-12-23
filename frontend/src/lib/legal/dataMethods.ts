@@ -169,6 +169,16 @@ export const DATA_METHODS: readonly MethodSection[] = [
     title: 'Bond fund duration',
     paragraphs: [
       'A bond fund’s duration comes from its own quarterly holdings filing (Form N-PORT): the sum of its holdings’ dollar value of one basis point (DV01), as a positive number, divided by the fund’s net assets, times 10,000. A fund whose filing has no interest-rate section shows no duration.',
+      'The bond fund explorer on Bonds & Rates shows the same figure for every catalog bond fund at once, read in bulk offline from each fund’s newest filed period and dated by that filing — an amendment of an old quarter filed recently is never taken for a new reading. The bulk read’s own date is shown with the table.',
+    ],
+  },
+  {
+    id: 'bond-index-yields',
+    title: 'Bond index yields (effective yield and yield to worst)',
+    decided: '2026-12-23',
+    paragraphs: [
+      'The index yields on Bonds & Rates are the ICE BofA bond indices’ own published figures, read through FRED, the Federal Reserve Bank of St. Louis’s data service, one reading per working day, each dated by its own observation. Nothing is computed here: effective yield is the index’s average yield on its own annualization convention, and yield to worst assumes each bond’s least favorable allowed redemption. They describe baskets of bonds, not any fund’s share price.',
+      'No free index series publishes municipal bond yields, so the municipal rows show only what the muni funds themselves report. A fund’s own yield to maturity and yield to worst are published by its issuer and are not shown here — each row links the fund’s page instead.',
     ],
   },
   {

@@ -59,24 +59,24 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 429,
-  "outstanding": 426,
+  "total_verified": 430,
+  "outstanding": 427,
   "by_status": {
    "closed": 297,
    "parked": 120,
-   "open": 9
+   "open": 10
   },
   "by_owner_role": {
    "remote-dev": 126,
-   "either": 63,
+   "either": 64,
    "owner-decision": 151,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
   "closed_by_annotation": 297,
-  "counts_recomputed_on": "2026-12-22",
+  "counts_recomputed_on": "2026-12-23",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 426
+  "total": 427
  },
  "blocking_decisions": [
   {
@@ -18346,6 +18346,28 @@
    ],
    "summary": "Scoped by D254 (all recommended options, 2026-12-22): a /macro/bond-ladder page whose calculator lays out one rung per year — Treasuries off the official par curve (interpolation labeled), defined-maturity ETFs from the catalog (27 iShares iBonds added, every figure from primary SEC filings), and CDs at the FDIC's exact-term national average or a typed rate; individual corporate/muni bonds excluded with the reason shown (no free per-bond source). The full bond-types sweep as facts (Treasuries, TIPS, savings bonds hand-copied under TreasuryDirect's terms, agency/MBS, corporate, high-yield, muni, international, CDs, annuities), an annuity typed-quote calculator whose implied payout rate always carries the not-a-yield sentence (counsel A18), live auction results from the Fiscal Service's securities API (new seeded source), and on every fund page the tax-structure wrapper (1099 vs K-1 vs grantor trust vs PFIC, each verified against the issuers' own filings) plus the prospectus-read minimum (all 12 mutual funds, accessions kept). Remaining owner-machine steps: the D27 quote probe for the 27 new funds, and ratifying the TreasuryDirect/FDIC terms reads.",
    "evidence": "docs/decisions/2026-12-22-owner-decisions.md (D254); built on branch claude/upbeat-allen-cru6ir the same day"
+  },
+  {
+   "id": "T-487",
+   "title": "Bond explorer on Bonds & Rates: all bond types, duration/rate sorting, index YTW and YTM (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-23",
+    "by": "owner, in chat",
+    "why": "Owner (verbatim): \"For the bond rate page we need build a way to explore all bond types including corporate, municipal, and international.  I would also like to see a way to sort by duration and rate. As well as YTW and YTM\""
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-486",
+    "T-485",
+    "T-151"
+   ],
+   "summary": "Scoped by D256 (all recommended options, 2026-12-23): on /macro/rates, (1) an Index Yields card — ICE BofA effective yield + semi-annual yield to worst for IG corporate (overall, AA, BBB, six maturity buckets), high yield by rating and EM corporate, via the FRED API behind a free env FRED_API_KEY, 28 series each verified against a live /fred/series response, each figure dated by its own observation; munis have no free index series, said on-card; and (2) a Bond Fund Explorer — all 53 catalog bond funds, kind filter chips, sortable by duration/yield/fee/maturity (default alphabetical, the D248 line), durations read in bulk offline from each fund's newest filed N-PORT period (npm run bond-durations:build; the IBDV amendment trap caught and guarded), yields as D166 shows them, per-fund YTM/YTW linked to each fund's own page. ⚠ The FRED terms read found ICE's grant is INTERNAL USE ONLY: fine pre-launch (D96); the launch step is ICE Data Indices' written approval or the card is dropped (T-151, the Marketaux shape). Remaining owner steps: ratify the stlouisfed.org terms read; decide the ICE enquiry before launch; follow-up fix for the fund page's own duration card, which reads filings[0] and shows IBDV a 2023 period.",
+   "evidence": "docs/decisions/2026-12-23-owner-decisions.md (D256); built on branch claude/upbeat-allen-cru6ir the same day"
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
