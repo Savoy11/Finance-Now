@@ -1,10 +1,14 @@
 import 'server-only'
 
+import { getProviderKey } from '@/lib/api/live/providers'
+
 // Bond index yields by type — T-487 (D256, 2026-12-23).
 //
 // ICE BofA bond-index EFFECTIVE YIELD and SEMI-ANNUAL YIELD TO WORST from the
 // FRED® API (Federal Reserve Bank of St. Louis), behind a free registered
-// FRED_API_KEY (env-only, the BLS/BEA pattern from T-485). Every series id
+// key: saved on the Integrations page (Macro Data) or the FRED_API_KEY
+// environment variable — the saved key wins, like every other provider
+// (D257, 2026-12-24; BLS/BEA stay env-only). Every series id
 // below was verified against a live /fred/series response on 2026-12-23 —
 // title, daily frequency, current through 2026-12-22.
 //
@@ -122,7 +126,7 @@ async function fetchSeries(seriesId: string, apiKey: string): Promise<BondIndexF
 
 /** Read every index pair; one failed series nulls its own figure only. */
 export async function collectBondIndexYields(): Promise<BondIndexYields> {
-  const apiKey = process.env.FRED_API_KEY?.trim()
+  const apiKey = getProviderKey('fred')?.trim()
   if (!apiKey) return { configured: false, rows: [], failed: [] }
 
   const failed: string[] = []

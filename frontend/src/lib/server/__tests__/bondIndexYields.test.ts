@@ -109,3 +109,33 @@ describe('the required notices', () => {
     expect(MUNI_INDEX_NOTE).toContain('municipal')
   })
 })
+
+describe('the key comes through the provider registry (D257, 2026-12-24)', () => {
+  // The owner asked for a Settings-page key "for users that want to use their
+  // own FRED key": the registry entry puts a key box under Integrations →
+  // Macro Data, and getProviderKey makes a saved key win over FRED_API_KEY.
+  it('registers FRED as a keyed macro data provider', async () => {
+    const { BUILTIN_PROVIDERS } = await import('@/lib/api/live/providers')
+    const fred = BUILTIN_PROVIDERS.find((p) => p.id === 'fred')
+    expect(fred).toMatchObject({ market: 'macro', category: 'price', requiresKey: true })
+    expect(fred?.keyUrl).toContain('fred.stlouisfed.org')
+  })
+
+  it('resolves the FRED_API_KEY environment variable through getProviderKey', async () => {
+    vi.stubEnv('FRED_API_KEY', 'env-key-123')
+    const { getProviderKey } = await import('@/lib/api/live/providers')
+    expect(getProviderKey('fred')).toBe('env-key-123')
+  })
+
+  it('the collector, the route and the Test button all read the provider key, never the env var directly', async () => {
+    const { readFileSync } = await import('node:fs')
+    const collector = readFileSync('src/lib/server/bondIndexYields.ts', 'utf8')
+    const route = readFileSync('src/app/live-data/bond-yields/route.ts', 'utf8')
+    const config = readFileSync('src/app/live-data/config/route.ts', 'utf8')
+    expect(collector).toContain("getProviderKey('fred')")
+    expect(collector).not.toContain('process.env.FRED_API_KEY')
+    expect(route).toContain("getProviderKey('fred')")
+    expect(route).not.toContain('process.env.FRED_API_KEY')
+    expect(config).toContain("case 'fred'")
+  })
+})

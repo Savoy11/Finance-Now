@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { getProviderKey } from '@/lib/api/live/providers'
 import {
   collectBondIndexYields,
   BOND_INDEX_SOURCE,
@@ -43,7 +44,7 @@ export async function GET() {
   } catch (err) {
     const body: BondYieldsResponse = {
       ok: false,
-      configured: Boolean(process.env.FRED_API_KEY?.trim()),
+      configured: Boolean(getProviderKey('fred')?.trim()),
       rows: [],
       failed: [],
       source: BOND_INDEX_SOURCE,
