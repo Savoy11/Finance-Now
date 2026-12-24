@@ -442,3 +442,18 @@ Every source was re-read under the rule: `docs/assessments/source-terms-prelaunc
   and is the only free-tier source of crypto price history older than 365 days. Its registry
   entry stays `seeded`: the 2026-09-26 reading found no terms-of-use document anywhere, so there
   is still nothing to read or ratify.
+
+## 11. What changed on 2026-12-24 (D258)
+
+- **Individual bonds entered the Macro module, and only the Treasuries half is free.** The owner
+  asked for individual bonds for DIY ladder builders. Individual Treasuries shipped from the
+  Fiscal Service's own securities API (keyless; the treasurydirect.gov entry already carries
+  the T-486 reading, seeded). Individual **corporate** (FINRA/TRACE) and **municipal**
+  (MSRB/EMMA) bonds did not: FINRA's free web product sits behind a Fixed Income Data User
+  Agreement nobody has read, its paid files bar redistribution, and the MSRB offers no free
+  automated route at all — a subscription plus a CUSIP Global Services License. The owner chose
+  to pursue the question rather than drop it (D258, "Also pursue FINRA/MSRB").
+- **The groundwork memo is `docs/licensing/finra-msrb-bond-data-2026-12-24.md`**: what each
+  body's public pages say, the documents the owner must read, and the questions T-151 applies
+  to them. Nothing is registered, fetched or entered into; neither host has a `sourceTerms.ts`
+  entry yet, deliberately — an entry is written against a reading when a fetch is proposed.

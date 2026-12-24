@@ -59,24 +59,24 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 430,
-  "outstanding": 427,
+  "total_verified": 431,
+  "outstanding": 428,
   "by_status": {
    "closed": 297,
    "parked": 120,
-   "open": 10
+   "open": 11
   },
   "by_owner_role": {
    "remote-dev": 126,
    "either": 64,
-   "owner-decision": 151,
+   "owner-decision": 152,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
   "closed_by_annotation": 297,
-  "counts_recomputed_on": "2026-12-23",
+  "counts_recomputed_on": "2026-12-24",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 427
+  "total": 428
  },
  "blocking_decisions": [
   {
@@ -18368,6 +18368,28 @@
    ],
    "summary": "Scoped by D256 (all recommended options, 2026-12-23): on /macro/rates, (1) an Index Yields card — ICE BofA effective yield + semi-annual yield to worst for IG corporate (overall, AA, BBB, six maturity buckets), high yield by rating and EM corporate, via the FRED API behind a free env FRED_API_KEY, 28 series each verified against a live /fred/series response, each figure dated by its own observation; munis have no free index series, said on-card; and (2) a Bond Fund Explorer — all 53 catalog bond funds, kind filter chips, sortable by duration/yield/fee/maturity (default alphabetical, the D248 line), durations read in bulk offline from each fund's newest filed N-PORT period (npm run bond-durations:build; the IBDV amendment trap caught and guarded), yields as D166 shows them, per-fund YTM/YTW linked to each fund's own page. ⚠ The FRED terms read found ICE's grant is INTERNAL USE ONLY: fine pre-launch (D96); the launch step is ICE Data Indices' written approval or the card is dropped (T-151, the Marketaux shape). Remaining owner steps: ratify the stlouisfed.org terms read; decide the ICE enquiry before launch; follow-up fix for the fund page's own duration card, which reads filings[0] and shows IBDV a 2023 period.",
    "evidence": "docs/decisions/2026-12-23-owner-decisions.md (D256); built on branch claude/upbeat-allen-cru6ir the same day"
+  },
+  {
+   "id": "T-488",
+   "title": "Individual bonds for DIY ladders: Treasuries browser built; FINRA/MSRB question open (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-24",
+    "by": "owner, in chat",
+    "why": "Owner (verbatim): \"Also the bonds and rates pages shows bond funds but not individual bonds which we would want for those that want to make their own bond ladders using individual bonds.\""
+   },
+   "owner_role": "owner-decision",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-486",
+    "T-487",
+    "T-151"
+   ],
+   "summary": "Scoped by D258 (2026-12-24: \"Also pursue FINRA/MSRB\"; placement \"Both\"). BUILT: the individual-Treasuries browser — /live-data/treasury-securities reads the TA_WS search endpoint (keyless, maturities from today on; the ~6 MB feed is memoized in the collector, past Next's 2 MB data-cache entry limit) and collapses one record per auction to one row per outstanding security, whose figure is its latest completed auction's in its own kind's vocabulary, dated by that auction's day and said to not be today's market yield; TreasurySecuritiesBrowser on /macro/bond-ladder#treasuries (kind + maturity-year filters, soonest maturity first), TreasurySecuritiesCard counts + link on /macro/rates. OPEN (why this item stays): individual corporate (FINRA/TRACE) and municipal (MSRB/EMMA) bonds — FINRA's free web product sits behind a Fixed Income Data User Agreement nobody has read and its paid files bar redistribution; the MSRB has no free automated route at all (subscription + CUSIP Global Services License). The groundwork memo with the documents to read and the T-151 questions is docs/licensing/finra-msrb-bond-data-2026-12-24.md (LEGAL-REVIEW §11); nothing registered or fetched, neither host in sourceTerms.ts until a fetch is proposed against a reading. Owner steps: read the FINRA Fixed Income Data User Agreement (and API ToS if that route is wanted); decide whether a paid MSRB subscription is worth pursuing at all, else record munis as staying absent.",
+   "evidence": "docs/decisions/2026-12-24-owner-decisions.md (D258); Treasuries half built on branch claude/upbeat-allen-cru6ir the same day"
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [

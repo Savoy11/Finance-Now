@@ -1060,6 +1060,19 @@ const tests = [
     return `${j.results.length} results (${kinds}) + ${j.upcoming?.length ?? 0} upcoming${j.skipped ? `; ${j.skipped} skipped` : ''}`
   }},
 
+  // D258: every outstanding individual Treasury from the same TA_WS source —
+  // one row per security, figures from its latest completed auction. A
+  // security announced but not yet auctioned has no figure and is counted,
+  // not a failure.
+  { group: 'macro', path: '/live-data/treasury-securities', name: 'treasury-securities (outstanding list)', check: (j) => {
+    if (!j.ok) throw new Error(j.error ?? 'not ok')
+    const secs = j.securities ?? []
+    if (secs.length === 0) throw new Error('answered ok with zero outstanding securities')
+    const kinds = [...new Set(secs.map((s) => s.kind))].sort().join('/')
+    const announced = secs.filter((s) => !s.lastAuction).length
+    return `${secs.length} outstanding (${kinds})${announced ? `; ${announced} awaiting auction` : ''}${j.skipped ? `; ${j.skipped} skipped` : ''}`
+  }},
+
   // T-487 (D256): ICE BofA index yields via the FRED API, key-gated on
   // FRED_API_KEY. Without the key, configured:false is the designed answer —
   // UNCONFIGURED, never FAIL (D21). With it, every row should carry both
