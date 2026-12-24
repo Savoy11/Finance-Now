@@ -597,6 +597,15 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'T-486 (D254). The TA_WS securities endpoints: recent auction results (high rate or yield, CUSIP, issue and maturity dates) and upcoming auctions by security type. Keyless under the Fiscal Service Web API terms, which ask that the source be named and content not be misrepresented; the Fiscal Service is cited wherever the figures show.',
   },
   {
+    id: 'treasury-securities', surface: 'Outstanding individual Treasuries (CUSIP, coupon, maturity, last auction)', module: 'macro',
+    route: '/live-data/treasury-securities', status: 'live',
+    providers: [
+      { name: 'TreasuryDirect securities Web API (Bureau of the Fiscal Service)', host: 'www.treasurydirect.gov', url: 'https://www.treasurydirect.gov/legal-information/developers/web-api-terms/', role: 'primary', auth: 'none' },
+    ],
+    cadence: '1h, memoized in the collector — the ~6 MB feed is past Next\u2019s 2 MB data-cache entry limit',
+    notes: 'D258. The TA_WS search endpoint, maturities from today on: one record per auction, collapsed to one row per outstanding security whose figures are its latest completed auction\u2019s (a dated auction result, never today\u2019s market yield — the label travels with the number). Feeds the individual-Treasuries browser on Bond Ladders and the compact card on Bonds & Rates; same keyless source and citation condition as treasury-auctions.',
+  },
+  {
     id: 'bond-yields', surface: 'Bond index yields by type (effective yield + yield to worst)', module: 'macro',
     route: '/live-data/bond-yields', status: 'live',
     providers: [

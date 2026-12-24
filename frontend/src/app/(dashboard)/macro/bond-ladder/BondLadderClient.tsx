@@ -5,6 +5,7 @@ import { Layers } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { BondLadderBuilder } from '@/components/markets/BondLadderBuilder'
 import { TreasuryAuctionsCard } from '@/components/markets/TreasuryAuctionsCard'
+import { TreasurySecuritiesBrowser } from '@/components/markets/TreasurySecuritiesBrowser'
 import { CdRatesCard } from '@/components/markets/CdRatesCard'
 import { SavingsBondsCard } from '@/components/markets/SavingsBondsCard'
 import { BondTypesCard } from '@/components/markets/BondTypesCard'
@@ -27,9 +28,10 @@ export function BondLadderClient() {
         title="Bond Ladders"
         subtitle="Money coming back in named years"
         icon={<Layers size={20} className="text-accent-blue" />}
-        description="A ladder is one rung per year: each rung an instrument that matures and repays that year, so the money's return date is chosen rather than guessed. The builder below works out a ladder from rungs you pick; the cards after it carry what the government's auctions actually sold at, what CDs average, and what each kind of bond is. Individual corporate and municipal bonds have no free per-bond quote source, so they are not offered as rungs — their maturity ETFs are."
+        description="A ladder is one rung per year: each rung an instrument that matures and repays that year, so the money's return date is chosen rather than guessed. The builder below works out a ladder from rungs you pick; the browser after it lists every outstanding individual Treasury by the year it repays (D258), and the cards after that carry what the government's auctions actually sold at, what CDs average, and what each kind of bond is. Individual corporate and municipal bonds have no free per-bond quote source, so they are not offered — their maturity ETFs are."
       />
       <BondLadderBuilder />
+      <TreasurySecuritiesBrowser />
       <TreasuryAuctionsCard />
       <div className="grid gap-4 lg:grid-cols-2">
         <CdRatesCard />

@@ -14,6 +14,7 @@ import { YieldGapHistoryCard } from '@/components/markets/YieldGapHistoryCard'
 import { MacroCalendarCard } from '@/components/markets/MacroCalendarCard'
 import { BondIndexYieldsCard } from '@/components/markets/BondIndexYieldsCard'
 import { BondExplorer } from '@/components/markets/BondExplorer'
+import { TreasurySecuritiesCard } from '@/components/markets/TreasurySecuritiesCard'
 import { REAL_MATURITIES } from '@/lib/data/yieldHistory'
 import {
   RATES_CATALOG, RATES_CATEGORY_INFO, formatRatesQuote,
@@ -294,11 +295,13 @@ export function RatesClient() {
           ratesCatalog.ts as the record. */}
       <BondIndexYieldsCard />
       <BondExplorer />
+      <TreasurySecuritiesCard />
 
       <p className="text-[11px] text-text-muted text-center leading-relaxed">
         Yield curve, yields and expected inflation: US Treasury (official daily par and real par rates). Futures via the suite&rsquo;s live
         quote route. Index yields: ICE BofA indices via FRED&reg;. Fund durations: each fund&rsquo;s own SEC filing.
-        Individual bond quotes (CUSIPs) require licensed data and are intentionally absent.
+        Individual Treasuries: the Fiscal Service&rsquo;s own securities API (auction figures, not market quotes).
+        Individual corporate and municipal bond quotes (CUSIPs) require licensed data and are intentionally absent.
       </p>
     </div>
   )
