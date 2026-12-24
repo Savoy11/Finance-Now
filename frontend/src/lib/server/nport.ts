@@ -292,6 +292,47 @@ export function parseNportFlows(xml: string): NportReport['flows'] {
   return [month(1), month(2), month(3)]
 }
 
+/** A report period inside this window is current — one quarterly filing cycle
+ *  plus EDGAR's 60-day lag — so the newest-period search can stop at it. */
+export const NPORT_FRESH_PERIOD_DAYS = 200
+
+/**
+ * The newest filed PERIOD, which is not always the newest FILING: an amendment
+ * (NPORT-P/A) of an old quarter can be filed yesterday. IBDV's newest filing on
+ * 2026-12-23 amended its 2023-04-30 period, so every surface reading filings[0]
+ * served a three-year-old portfolio and duration (found by T-487's bulk build).
+ * Walks the recent filings newest-first and keeps the report whose as-of date
+ * is newest, stopping once one is inside a filing cycle. A probe past the first
+ * filing that fails is skipped — those filings were never read before, so a
+ * broken amendment must not take down a report that already answered.
+ */
+export async function fetchNewestNportReport(
+  seriesId: string,
+  opts: { filingsToTry?: number; pauseMs?: number; now?: Date } = {},
+): Promise<{ report: NportReport; ref: NportFilingRef } | null> {
+  const filings = await listNportFilings(seriesId, opts.filingsToTry ?? 4)
+  if (filings.length === 0) return null
+  const nowMs = (opts.now ?? new Date()).getTime()
+  const fresh = (r: NportReport) =>
+    r.asOf != null && nowMs - Date.parse(r.asOf) < NPORT_FRESH_PERIOD_DAYS * 86_400_000
+  let best: { report: NportReport; ref: NportFilingRef } | null = null
+  for (const ref of filings) {
+    if (best) {
+      if (fresh(best.report)) break
+      if (opts.pauseMs) await new Promise((r) => setTimeout(r, opts.pauseMs))
+      try {
+        const next = await fetchNportReport(ref)
+        if ((next.asOf ?? '') > (best.report.asOf ?? '')) best = { report: next, ref }
+      } catch {
+        // keep best
+      }
+    } else {
+      best = { report: await fetchNportReport(ref), ref }
+    }
+  }
+  return best
+}
+
 /** Fetch and parse one NPORT-P primary document into holdings. */
 export async function fetchNportReport(ref: NportFilingRef): Promise<NportReport> {
   const adsh = ref.accession.replace(/-/g, '')

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getProviderKey } from '@/lib/api/live/providers'
 import { getFund } from '@/lib/data/fundCatalog'
-import { resolveFundSeries, listNportFilings, fetchNportReport } from '@/lib/server/nport'
+import { resolveFundSeries, fetchNewestNportReport } from '@/lib/server/nport'
 import { computeAssetMix } from '@/lib/utils/assetMix'
 import { computeFundExposure, type FundExposure } from '@/lib/utils/fundExposure'
 import { fundRateSensitivity, type FundRateSensitivity } from '@/lib/utils/fundRateSensitivity'
@@ -132,9 +132,11 @@ async function fetchSecHoldings(symbol: string): Promise<SecHoldingsResult> {
   const empty = EMPTY_SEC
   const series = await resolveFundSeries(symbol)
   if (!series) return empty
-  const filings = await listNportFilings(series.seriesId, 1)
-  if (filings.length === 0) return empty
-  const report = await fetchNportReport(filings[0])
+  // Newest PERIOD, not newest filing — a recent amendment of an old quarter
+  // (IBDV) otherwise puts a years-old portfolio and duration on the fund page.
+  const newest = await fetchNewestNportReport(series.seriesId)
+  if (!newest) return empty
+  const report = newest.report
 
   const rows = report.holdings.filter((h) => h.pctVal != null && h.pctVal > 0)
   // pctVal is percent of net assets; normalize defensively if a filer reports fractions.
