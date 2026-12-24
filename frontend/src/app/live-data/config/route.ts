@@ -231,6 +231,7 @@ async function testProvider(provider: { id: string; isCustom?: boolean; url?: st
     case 'cnbc':          return testRssFeed('https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114', 'CNBC')
     case 'reddit-stocks': return testRedditStocks()
     case 'stocktwits':    return testStocktwits()
+    case 'fred':          return testFred(key)
     case 'anthropic':     return testAnthropic(key)
     case 'openai': case 'google': case 'groq': case 'xai':
     case 'deepseek': case 'mistral': case 'together': case 'cohere':
@@ -351,6 +352,23 @@ async function testTiingo(key?: string): Promise<TestResult> {
   const data = await res.json() as Array<{ last?: number; tngoLast?: number }>
   const px = data[0]?.last ?? data[0]?.tngoLast
   return px != null ? { ok: true, detail: `Connected — AAPL $${px}` } : { ok: false, error: 'No quote returned' }
+}
+
+async function testFred(key?: string): Promise<TestResult> {
+  if (!key) return { ok: false, error: 'API key required' }
+  // One observation of the IG corporate effective yield — the Bond Index
+  // Yields card's first row, so the test reads what the card reads.
+  const res = await termsGatedFetch(
+    `https://api.stlouisfed.org/fred/series/observations?series_id=BAMLC0A0CMEY&api_key=${encodeURIComponent(key)}&file_type=json&sort_order=desc&limit=1`,
+    { signal: AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS), next: { revalidate: 0 } },
+  )
+  if (!res.ok) return { ok: false, error: `HTTP ${res.status} — check your key` }
+  const data = await res.json() as { observations?: Array<{ date?: string; value?: string }> }
+  const obs = data.observations?.[0]
+  const v = obs?.value && obs.value !== '.' ? parseFloat(obs.value) : NaN
+  return Number.isFinite(v)
+    ? { ok: true, detail: `Connected — IG corporate effective yield ${v}% (${obs?.date})` }
+    : { ok: false, error: 'No observation returned — check your key' }
 }
 
 async function testAlphaVantage(key?: string): Promise<TestResult> {

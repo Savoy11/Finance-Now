@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Landmark } from 'lucide-react'
 import { STALE_TIME_LONG } from '@/lib/constants'
@@ -58,9 +59,10 @@ export function BondIndexYieldsCard() {
 
       {data && !data.configured && (
         <p className="px-4 py-5 text-xs leading-relaxed text-text-muted">
-          These figures need a FRED® API key — a free registration at fred.stlouisfed.org — set as{' '}
-          <code className="text-text-secondary">FRED_API_KEY</code>. Without it this card stays empty rather
-          than showing substitute figures.
+          These figures need a FRED® API key — a free registration at fred.stlouisfed.org. Add yours under{' '}
+          <Link href="/settings" className="text-accent-blue hover:underline">Integrations → Macro Data</Link>
+          {' '}(or set <code className="text-text-secondary">FRED_API_KEY</code>). Without it this card stays
+          empty rather than showing substitute figures.
         </p>
       )}
 
