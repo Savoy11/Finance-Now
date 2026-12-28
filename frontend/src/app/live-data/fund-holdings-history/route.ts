@@ -139,8 +139,8 @@ async function fetchDisclosure(symbol: string, period: DisclosurePeriod): Promis
 
 /** NPORT-P is due within 60 days of quarter end; walking the filing date back
  *  ~75 days lands inside the reporting quarter for on-time filings. The
- *  estimate only labels the period picker — the diff itself uses the real
- *  repPdDate from inside the two fetched filings. */
+ *  estimate is only a starting label: once a filing is read, its own repPdDate
+ *  decides, and a mislabelled one is refiled or dropped (see secHistory). */
 function estimatePeriod(filedAt: string): DisclosurePeriod | null {
   const filed = new Date(filedAt)
   if (Number.isNaN(filed.getTime())) return null
@@ -155,7 +155,23 @@ function estimatePeriod(filedAt: string): DisclosurePeriod | null {
   }
 }
 
-async function fetchSecDisclosure(ref: NportFilingRef): Promise<Map<string, DisclosedHolding>> {
+/** The quarter a report's own as-of date falls in — the real period, as
+ *  opposed to estimatePeriod's guess from the filing date. */
+function periodOf(asOf: string | null): DisclosurePeriod | null {
+  if (!asOf) return null
+  const d = new Date(asOf)
+  if (Number.isNaN(d.getTime())) return null
+  const year = d.getUTCFullYear()
+  const quarter = Math.floor(d.getUTCMonth() / 3) + 1
+  return { label: `${year}-Q${quarter}`, year, quarter, date: asOf.slice(0, 10) }
+}
+
+interface SecDisclosure {
+  holdings: Map<string, DisclosedHolding>
+  asOf: string | null
+}
+
+async function fetchSecDisclosure(ref: NportFilingRef): Promise<SecDisclosure> {
   const report = await fetchNportReport(ref)
   const rows = report.holdings.filter((h) => h.pctVal != null && h.pctVal > 0)
   const total = rows.reduce((s, h) => s + (h.pctVal ?? 0), 0)
@@ -172,7 +188,7 @@ async function fetchSecDisclosure(ref: NportFilingRef): Promise<Map<string, Disc
       holdings.set(key, { key, symbol: h.ticker, name: h.name, weightPct, shares: h.balance })
     }
   }
-  return holdings
+  return { holdings, asOf: report.asOf }
 }
 
 /** Full SEC-direct history flow; null = couldn't resolve (caller falls back to FMP). */
@@ -183,34 +199,65 @@ async function secHistory(symbol: string, request: NextRequest, base: { symbol: 
   if (filings.length < 2) return null
 
   // Newest-first filings → periods; dedupe amended filings that land on the same quarter.
-  const paired: Array<{ period: DisclosurePeriod; filing: NportFilingRef }> = []
+  let paired: Array<{ period: DisclosurePeriod; filing: NportFilingRef }> = []
   for (const filing of filings) {
     const period = estimatePeriod(filing.filedAt)
     if (period && !paired.some((p) => p.period.label === period.label)) paired.push({ period, filing })
   }
-  if (paired.length < 2) return null
-  const periods = paired.map((p) => p.period).slice(0, MAX_PERIODS)
 
-  const current = findPeriod(periods, request.nextUrl.searchParams.get('current')) ?? periods[0]
-  const previous = findPeriod(periods, request.nextUrl.searchParams.get('previous'))
-    ?? periods[periods.indexOf(current) + 1]
-    ?? periods[1]
-  const curFiling = paired.find((p) => p.period.label === current.label)!.filing
-  const prevFiling = paired.find((p) => p.period.label === previous.label)!.filing
+  // The labels above are guesses from filing dates, and the filings actually
+  // read carry the truth (<repPdDate>). Without the check below, an amendment
+  // (NPORT-P/A) of an old quarter filed recently is presented as the current
+  // quarter — IBDV's newest filing, filed 2026-09-25, amends its 2023-04-30
+  // period (T-487) — so the diff would show a years-old portfolio as today's.
+  // After each fetch, a filing whose real period contradicts its label is
+  // refiled under its true quarter (where that label is free) or dropped, and
+  // the selection is retried. A refiled filing carries its real label and so
+  // cannot mismatch again; every round removes at least one mislabelled
+  // filing, and the cap only bounds a pathological pile of amendments.
+  const fetched = new Map<string, SecDisclosure>()
+  const disclosureOf = async (ref: NportFilingRef): Promise<SecDisclosure> => {
+    const have = fetched.get(ref.accession)
+    if (have) return have
+    const got = await fetchSecDisclosure(ref)
+      .catch((): SecDisclosure => ({ holdings: new Map<string, DisclosedHolding>(), asOf: null }))
+    fetched.set(ref.accession, got)
+    return got
+  }
 
-  const [curRes, prevRes] = await Promise.allSettled([
-    fetchSecDisclosure(curFiling),
-    fetchSecDisclosure(prevFiling),
-  ])
-  const curHoldings = curRes.status === 'fulfilled' ? curRes.value : new Map<string, DisclosedHolding>()
-  const prevHoldings = prevRes.status === 'fulfilled' ? prevRes.value : new Map<string, DisclosedHolding>()
-  if (curHoldings.size === 0 || prevHoldings.size === 0) return null
+  for (let round = 0; round < 4; round++) {
+    if (paired.length < 2) return null
+    const periods = paired.map((p) => p.period).slice(0, MAX_PERIODS)
+    const current = findPeriod(periods, request.nextUrl.searchParams.get('current')) ?? periods[0]
+    const previous = findPeriod(periods, request.nextUrl.searchParams.get('previous'))
+      ?? periods[periods.indexOf(current) + 1]
+      ?? periods[1]
+    const curPair = paired.find((p) => p.period.label === current.label)!
+    const prevPair = paired.find((p) => p.period.label === previous.label)!
 
-  const { summary, changes } = diffHoldings(curHoldings, prevHoldings)
-  return NextResponse.json({
-    ok: true, configured: true, ...base,
-    periods, current, previous, summary, changes,
-  } satisfies FundHoldingsHistoryResponse)
+    const [cur, prev] = await Promise.all([disclosureOf(curPair.filing), disclosureOf(prevPair.filing)])
+
+    let mislabelled = false
+    for (const pair of [curPair, prevPair]) {
+      const real = periodOf(fetched.get(pair.filing.accession)?.asOf ?? null)
+      if (!real || real.label === pair.period.label) continue
+      mislabelled = true
+      paired = paired.filter((p) => p !== pair)
+      if (!paired.some((p) => p.period.label === real.label)) paired.push({ period: real, filing: pair.filing })
+    }
+    if (mislabelled) {
+      paired.sort((a, b) => b.period.year - a.period.year || b.period.quarter - a.period.quarter)
+      continue
+    }
+
+    if (cur.holdings.size === 0 || prev.holdings.size === 0) return null
+    const { summary, changes } = diffHoldings(cur.holdings, prev.holdings)
+    return NextResponse.json({
+      ok: true, configured: true, ...base,
+      periods, current, previous, summary, changes,
+    } satisfies FundHoldingsHistoryResponse)
+  }
+  return null
 }
 
 // ─── Route ────────────────────────────────────────────────────────────────────

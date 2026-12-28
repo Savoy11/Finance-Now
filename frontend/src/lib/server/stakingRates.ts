@@ -105,6 +105,15 @@ export interface StakingRatesResponse {
 //   as an undated estimate, and the page still shows DefiLlama's live reading
 //   whenever it answers (LLAMA_MAP keeps the key).
 //
+//   And one more on 2026-12-22 (D255): ankr_bnb. Its DefiLlama pool (ANKRBNB on
+//   BSC) no longer matches anything — the route reads `no match` for it — so no
+//   refresh could measure it, and keeping it in the measured list blocked every
+//   refresh of the other 20 (the exact bind D175 describes). It keeps its last
+//   measured value (0.57, read 2026-12-07) as an undated estimate, never
+//   withheld by the 14-day clock, and LLAMA_MAP keeps the key so a live reading
+//   returns the moment DefiLlama carries the pool again; a refresh that measures
+//   it then puts it back in the list.
+//
 //   WHAT THE 2026-09-09 PASS FOUND, and why this was worth doing: 22 of the 27
 //   were off by ≥25%, and every one of them was OVERSTATED —
 //
@@ -147,16 +156,16 @@ export interface StakingRatesResponse {
 //   order-of-magnitude answer, which is what the UI's own disclosure says.
 const FALLBACK: Record<string, number> = {
   // ETH liquid staking
-  lido_eth:        2.2,
-  rocketpool_eth:  2.17,
+  lido_eth:        2.33,
+  rocketpool_eth:  2.09,
   ankr_eth:        0.36,
   coinbase_eth:    3.2,
   kraken_eth:      3.5,
   binance_eth:     3.1,
 
   // Solana
-  marinade_sol:    5.76,
-  jito_sol:        4.81,
+  marinade_sol:    5.72,
+  jito_sol:        4.85,
   native_sol:      6.5,   // generic Solana native staking
 
   // Cosmos / ATOM. stride_atom, stride_inj and stride_tia went 2026-10-14: Stride is
@@ -203,38 +212,38 @@ const FALLBACK: Record<string, number> = {
 
   // ── Liquid-staking / restaking protocols (live via DeFiLlama Yields) ────────
   // ETH LSTs & restaking
-  frax_eth:         2.94,
-  stakewise_eth:    2.28,
-  stader_eth:       2.17,
+  frax_eth:         2.85,
+  stakewise_eth:    2.43,
+  stader_eth:       2.13,
   swell_eth:        0.64,
-  renzo_eth:        2.61,
-  kelp_eth:         2.39,
+  renzo_eth:        2.83,
+  kelp_eth:         3.05,
   puffer_eth:       2.51,
   origin_eth:       2.65,
-  bedrock_eth:      2.66,
-  etherfi_eth:      2.31,
+  bedrock_eth:      2.63,
+  etherfi_eth:      2.8,
   // Solana LSTs
-  sanctum_sol:      5.56,
+  sanctum_sol:      5.51,
   ankr_sol:         6.2,
   // Avalanche LSTs
-  benqi_avax:       3.32,
+  benqi_avax:       2.72,
   ankr_avax:        0.21,
   // Polygon / BNB LSTs
   stader_matic:     3.45,
   stader_bnb:       5.0,
-  ankr_bnb:         0.74,
+  ankr_bnb:         0.57,
   // Cosmos LSTs. pstake_atom, pstake_bnb and quicksilver_atom went 2026-11-01 (D178):
   // pSTAKE closed its liquid staking after 2025-12-31 and Quicksilver was exploited and
   // wound down in June 2026, so there is no rate to publish; the catalog marks both defunct.
   // Polkadot / Kusama LSTs
-  bifrost_dot:     3.11,
-  bifrost_ksm:     10.25,
+  bifrost_dot:     2.97,
+  bifrost_ksm:     11.54,
   // Bitcoin LST
-  lombard_btc:      2.15,
+  lombard_btc:      1.99,
 }
 
 /** When the FALLBACK_MEASURED keys were read from live upstreams. */
-const FALLBACK_MEASURED_ON = '2026-12-16'
+const FALLBACK_MEASURED_ON = '2026-12-22'
 
 /**
  * How long a measured reading stays worth publishing. Owner decision 2026-09-18.
@@ -280,8 +289,9 @@ function expiredMeasurement(key: string, now: Date = new Date()): boolean {
  * FALLBACK, so the two cannot drift apart in a later edit.
  */
 const FALLBACK_MEASURED: ReadonlySet<string> = new Set([
-  // ankr_avax left on 2026-11-05 (D187); see the table's header.
-  'ankr_bnb', 'ankr_eth', 'bedrock_eth', 'benqi_avax',
+  // ankr_avax left on 2026-11-05 (D187) and ankr_bnb on 2026-12-22 (D255);
+  // see the table's header.
+  'ankr_eth', 'bedrock_eth', 'benqi_avax',
   'bifrost_dot', 'bifrost_ksm', 'etherfi_eth', 'frax_eth', 'jito_sol',
   'kelp_eth', 'lido_eth', 'lombard_btc', 'marinade_sol', 'native_inj',
   'origin_eth', 'puffer_eth', 'renzo_eth', 'rocketpool_eth', 'sanctum_sol',

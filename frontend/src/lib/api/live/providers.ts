@@ -392,6 +392,18 @@ export const BUILTIN_PROVIDERS: BuiltinProviderDef[] = [
     keyUrl: 'https://home.treasury.gov/interest-rates-data-csv-archive',
     priority: 3,
   },
+  {
+    id: 'fred',
+    name: 'FRED (St. Louis Fed)',
+    category: 'price',
+    market: 'macro',
+    description: 'ICE BofA bond index yields by bond type — the Bond Index Yields card on Bonds & Rates. A saved key wins over the FRED_API_KEY environment variable (D257).',
+    features: ['IG corporate yields by rating and maturity', 'High yield by rating', 'EM corporate', 'Effective yield + yield to worst'],
+    requiresKey: true,
+    freeTierLabel: 'Free — registration required',
+    keyUrl: 'https://fred.stlouisfed.org/docs/api/api_key.html',
+    priority: 4,
+  },
 
   // ── Macro news (market: 'macro') ── one row per feed in the macro-news
   // route; all keyless RSS, merged in parallel like equity news.
@@ -924,6 +936,7 @@ function envKey(providerId: string): string | undefined {
     tiingo: 'TIINGO_API_KEY',
     'alpha-vantage': 'ALPHA_VANTAGE_API_KEY',
     marketaux: 'MARKETAUX_API_KEY',
+    fred: 'FRED_API_KEY',
     // Wallet balances (no Integrations category for on-chain sources yet; env only)
     tronscan: 'TRONSCAN_API_KEY',
     // LLM providers (agent keys)

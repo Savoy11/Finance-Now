@@ -168,7 +168,17 @@ export const DATA_METHODS: readonly MethodSection[] = [
     id: 'bond-duration',
     title: 'Bond fund duration',
     paragraphs: [
-      'A bond fund’s duration comes from its own quarterly holdings filing (Form N-PORT): the sum of its holdings’ dollar value of one basis point (DV01), as a positive number, divided by the fund’s net assets, times 10,000. A fund whose filing has no interest-rate section shows no duration.',
+      'A bond fund’s duration comes from its own quarterly holdings filing (Form N-PORT): the sum of its holdings’ dollar value of one basis point (DV01), as a positive number, divided by the fund’s net assets, times 10,000. A fund whose filing has no interest-rate section shows no duration. The filing read is the one covering the newest period, not simply the newest filing — an amendment of an old quarter filed recently is never taken for a new reading — and that rule also decides which filing the fund page’s holdings and country splits come from.',
+      'The bond fund explorer on Bonds & Rates shows the same figure for every catalog bond fund at once, read in bulk offline by the same rule and dated by each fund’s filing. The bulk read’s own date is shown with the table.',
+    ],
+  },
+  {
+    id: 'bond-index-yields',
+    title: 'Bond index yields (effective yield and yield to worst)',
+    decided: '2026-12-23',
+    paragraphs: [
+      'The index yields on Bonds & Rates are the ICE BofA bond indices’ own published figures, read through FRED, the Federal Reserve Bank of St. Louis’s data service, one reading per working day, each dated by its own observation. Nothing is computed here: effective yield is the index’s average yield on its own annualization convention, and yield to worst assumes each bond’s least favorable allowed redemption. They describe baskets of bonds, not any fund’s share price.',
+      'No free index series publishes municipal bond yields, so the municipal rows show only what the muni funds themselves report. A fund’s own yield to maturity and yield to worst are published by its issuer and are not shown here — each row links the fund’s page instead.',
     ],
   },
   {
@@ -285,6 +295,16 @@ export const DATA_METHODS: readonly MethodSection[] = [
     ],
   },
   {
+    id: 'economic-cycle',
+    title: 'Economic-cycle readings',
+    decided: '2026-12-16',
+    paragraphs: [
+      'The 12-month inflation figure is worked out here from the Consumer Price Index for All Urban Consumers, using the unadjusted index, as the Bureau of Labor Statistics’ own headline figure is: a month’s index divided by the same month’s a year earlier, less one. The unemployment rate and quarterly GDP growth are shown as the BLS and the Bureau of Economic Analysis publish them, never recomputed.',
+      'The Fed’s target-range decisions are copied by hand from the Federal Reserve Board’s own press releases, with the date the whole table was last checked shown on the page. Every scheduled meeting’s outcome since 2022 is listed, holds included, because a hold is a decision too.',
+      'The cycle page gives no verdict on which phase the economy is in: its diagram is the textbook shape with no marker for today, because recessions are dated only in hindsight, sometimes more than a year after the fact. Its record of named past periods states what happened, each figure with its source and date, and the index moves are worked out from the dated closing levels shown beside them. None of it is a forecast.',
+    ],
+  },
+  {
     id: 'tracked-gains-income',
     title: 'Tracked portfolios: gains and income',
     decided: '2026-11-10',
@@ -313,6 +333,21 @@ export const DATA_METHODS: readonly MethodSection[] = [
     paragraphs: [
       'Figures kept by hand are re-checked on a schedule. At the start of each quarter, a report lists every such figure with the date it was read and when it is due: each shown fund yield, each fund’s net assets, and every hand-kept table, such as staking terms. It also lists every stock whose SEC figures have not moved to a newer annual report when one is due, or that have none.',
       'A figure is re-read from its own source, and a change is applied only after it has been checked. Where the source itself cannot be read and the figure is taken from another site quoting it, that table’s section above says so, as the staking and stablecoin sections do. Each table’s page says when it was last checked.',
+    ],
+  },
+  {
+    id: 'bond-ladder',
+    title: 'Bond ladders, auctions, CDs and annuity quotes',
+    decided: '2026-12-22',
+    paragraphs: [
+      'A ladder rung priced as a Treasury reads the official daily par yield curve. A horizon that lands on a published maturity shows that published yield; one between two published maturities shows a straight line between them, and is labeled interpolated. No figure is extrapolated outside the curve.',
+      'A CD rung shows the FDIC\u2019s monthly national average deposit rate for the exact term, with its date — an average across all insured banks, which usually sits below actual offers, and the page says so. A term the FDIC does not publish shows no figure; a figure between two published terms is never worked out. The FDIC\u2019s own source line travels with every figure, which is copied by hand from the monthly publication, never fetched.',
+      'A fund rung shows the fund and its expense ratio and no yield, under the same rule as every fund yield: a yield is shown only where the fund\u2019s own site allows it to be read. A rate the reader types replaces any published figure and is labeled as typed.',
+      'The ladder\u2019s average rate is weighted by amount over the rungs that have a figure, and the page says what share of the money those rungs are. Auction figures are the Treasury\u2019s own published results: a bill\u2019s coupon-equivalent investment rate, a note or bond\u2019s high yield, a TIPS real yield, a floating-rate note\u2019s discount margin — each labeled as its own kind.',
+      'The individual-Treasuries list shows one row per outstanding security, built from the Treasury\u2019s own per-auction records: a reopened bond\u2019s auctions collapse into one row, and the figure shown is what its latest completed auction set, dated by that auction\u2019s own day. It is not today\u2019s market yield — a bond bought on the secondary market trades at today\u2019s price — and the page says so. A security announced but not yet auctioned is listed with no figure rather than left out.',
+      'Savings-bond rates are copied by hand from the Treasury\u2019s pages with the period they apply to; the pages are not read by software, under their own terms.',
+      'An annuity quote\u2019s implied payout rate is the quoted yearly payments divided by the premium. It is not a yield — part of each payment is the premium coming back — and every surface showing it says so. The Treasury yields shown beside it are labeled as a different kind of figure, and the page draws no comparison verdict.',
+      'A mutual fund\u2019s minimum investment is read from the fund\u2019s own prospectus, with the filing named. An ETF has no stated minimum, because it is bought by the share; a minimum that has not been read is said in words, never shown as zero.',
     ],
   },
   {

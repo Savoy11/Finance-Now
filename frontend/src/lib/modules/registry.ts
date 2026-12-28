@@ -29,10 +29,12 @@ import {
   Gem,
   Banknote,
   Percent,
+  Layers,
   Network,
   Activity,
   Radar,
   Info,
+  Orbit,
 } from 'lucide-react'
 
 // ─── Suite module registry ────────────────────────────────────────────────────
@@ -273,9 +275,11 @@ export const MODULES: SuiteModule[] = [
     navItems: [
       { href: '/macro', label: 'Macro Overview', icon: Globe },
       { href: '/macro/news', label: 'Macro News', icon: Newspaper },
+      { href: '/macro/cycle', label: 'Economic Cycle', icon: Orbit },
       { href: '/macro/commodities', label: 'Commodities', icon: Gem },
       { href: '/macro/currencies', label: 'Currencies', icon: Banknote },
       { href: '/macro/rates', label: 'Bonds & Rates', icon: Percent },
+      { href: '/macro/bond-ladder', label: 'Bond Ladders', icon: Layers },
       { href: '/macro/technical-analysis', label: 'Macro TA', icon: Activity },
       { href: '/macro/scanner', label: 'Scanner', icon: Radar },
     ],

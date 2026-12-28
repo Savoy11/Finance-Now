@@ -16,7 +16,7 @@ Finance Now is one module in a larger suite. The same shell hosts entitlement-ga
 |---|---|---|
 | **Crypto (Finance Now)** | 108 catalogued assets: reserves, peg tracking, staking, TA, news, scanner. (Transfer Fees is built but **hidden from the rollout** — see Feature Status) | 🟢 Active — flagship |
 | **Equities** | Curated 79 large-caps across 11 sectors, or the full FMP screener universe with a key: quotes (**key-gated**), breadth, screener, TA, news, calendar | 🟢 Active |
-| **ETFs & Funds** | Fund registry (140: 128 ETFs + 12 mutual funds) and per-symbol detail; quotes **key-gated**, catalog reference otherwise | 🟢 Active |
+| **ETFs & Funds** | Fund registry (167: 155 ETFs + 12 mutual funds) and per-symbol detail; quotes **key-gated**, catalog reference otherwise | 🟢 Active |
 | **Macro Markets** | Commodities, currencies, bonds/rates: 45 instruments, keyless official yield curve, two-tier FX converter. Futures/FX quotes ride the **key-gated** equity ladder; unpriced symbols render a dash | 🟢 Active |
 | **Portfolio Builder** | Cross-module portfolio construction | 🟡 Early |
 | ~~Budgeting & Planning~~ | Accounts, budgets, net worth, goals | ⚪ **Moved to a separate product, 2026-08-20.** Owner decision — personal-finance tooling is being built elsewhere. The pages, routes and `lib/budget/` are deleted; the DB tables are deliberately RETAINED so no migration drops imported bank history. Reverses RP-2 via its recorded reopen trigger |

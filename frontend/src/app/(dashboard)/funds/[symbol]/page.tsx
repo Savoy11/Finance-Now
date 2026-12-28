@@ -19,6 +19,7 @@ import { ProvenanceNotice } from '@/components/ui/ProvenanceNotice'
 import { PriceChartCard, FiftyTwoWeekBar } from '@/components/markets/PriceChartCard'
 import { SecurityPerformanceCard } from '@/components/markets/SecurityPerformanceCard'
 import { FundCategoryPeers } from '@/components/markets/FundCategoryPeers'
+import { FundTaxCard } from '@/components/markets/FundTaxCard'
 import { MarketNewsList } from '@/components/markets/MarketNewsList'
 import {
   computeFeeDrag, fundSalesCharge, FUND_CATEGORY_INFO, FUND_RISK_INFO, FUND_STRATEGY_INFO,
@@ -447,6 +448,10 @@ function FundDetailInner() {
                 sheet before acting on a fee figure.
               </ProvenanceNotice>
               <FeeDragCard expenseRatioPct={entry.expenseRatioPct} symbol={symbol} salesCharge={fundSalesCharge(entry)} website={entry.website} />
+              {/* T-486 (D254): the wrapper that decides 1099 vs K-1 and the
+                  kind of tax treatment, plus the prospectus-read minimum —
+                  the fees' two neighbors the owner asked for. */}
+              <FundTaxCard fund={entry} />
               {/* Items 11/13: municipal funds arrived with this pass, and their
                   headline yield is not comparable to a taxable fund's. Shown
                   only for the funds it actually applies to. */}

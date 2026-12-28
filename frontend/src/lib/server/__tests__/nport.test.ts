@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { parseNportReport, parseNportFilingsAtom, parseNportRateRisk, parseNportReturns, parseNportFlows } from '../nport'
 
 // The N-PORT primary_doc.xml and browse-edgar Atom parsers are regex-based:
@@ -484,5 +484,69 @@ describe('Items B.5.a and B.6: returns and money flows (T-459)', () => {
     expect(report.asOf).toBe('2026-06-30')
     expect(report.returns).toHaveLength(4)
     expect(report.flows[0]?.sales).toBe(40632647042.0601)
+  })
+})
+
+describe('fetchNewestNportReport: the newest PERIOD, not the newest filing (T-487)', () => {
+  // IBDV, measured 2026-12-23: the newest FILING amended the 2023-04-30 period,
+  // so filings[0] served a three-year-old portfolio. The helper must keep the
+  // report whose as-of date is newest, and stop probing once one is current.
+  const atom = (...rows: Array<[string, string]>) =>
+    `<feed>${rows.map(([acc, date]) => entry(acc, date, '884394')).join('')}</feed>`
+  const doc = (asOf: string) => `<formData><genInfo><repPdDate>${asOf}</repPdDate></genInfo></formData>`
+
+  const NOW = new Date('2026-12-23T00:00:00Z')
+  let calls: string[]
+
+  const mockFetch = (answers: Record<string, { body: string; status?: number }>) => {
+    calls = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string | URL) => {
+      const u = String(url)
+      calls.push(u)
+      const hit = Object.entries(answers).find(([key]) => u.includes(key))
+      if (!hit) throw new Error(`unmocked fetch: ${u}`)
+      const { body, status = 200 } = hit[1]
+      return new Response(body, { status })
+    }))
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('skips a recent amendment of an old period and keeps the newest as-of date', async () => {
+    const { fetchNewestNportReport } = await import('../nport')
+    mockFetch({
+      'browse-edgar': { body: atom(['0001111111-26-000009', '2026-12-20'], ['0002222222-26-000005', '2026-09-25']) },
+      '000111111126000009': { body: doc('2023-04-30') }, // the amendment
+      '000222222226000005': { body: doc('2026-07-31') }, // the real current period
+    })
+    const got = await fetchNewestNportReport('S000068777', { now: NOW })
+    expect(got?.report.asOf).toBe('2026-07-31')
+    expect(got?.ref.accession).toBe('0002222222-26-000005')
+  })
+
+  it('stops after one report when its period is already current', async () => {
+    const { fetchNewestNportReport } = await import('../nport')
+    mockFetch({
+      'browse-edgar': { body: atom(['0001111111-26-000009', '2026-12-20'], ['0002222222-26-000005', '2026-09-25']) },
+      '000111111126000009': { body: doc('2026-07-31') },
+    })
+    const got = await fetchNewestNportReport('S000068777', { now: NOW })
+    expect(got?.report.asOf).toBe('2026-07-31')
+    // One browse + exactly one primary document: a fresh first report probes no further.
+    expect(calls.filter((u) => u.includes('primary_doc'))).toHaveLength(1)
+  })
+
+  it('keeps a stale first report when a later probe fails, and answers null with no filings', async () => {
+    const { fetchNewestNportReport } = await import('../nport')
+    mockFetch({
+      'browse-edgar': { body: atom(['0001111111-26-000009', '2026-12-20'], ['0002222222-26-000005', '2026-09-25']) },
+      '000111111126000009': { body: doc('2023-04-30') },
+      '000222222226000005': { body: 'gone', status: 500 },
+    })
+    const got = await fetchNewestNportReport('S000068777', { now: NOW })
+    expect(got?.report.asOf).toBe('2023-04-30')
+
+    mockFetch({ 'browse-edgar': { body: '<feed></feed>' } })
+    expect(await fetchNewestNportReport('S000068777', { now: NOW })).toBeNull()
   })
 })

@@ -1023,6 +1023,71 @@ const tests = [
     return `${reachable}/${total} feeds reachable, ${bills} bills listed`
   }},
 
+  // T-485 (D253): BLS CPI + unemployment (keyless; the 25/day allowance is per
+  // IP, so a shared cloud egress can arrive spent — the route passes the BLS's
+  // own refusal message through, which is honest, not broken) and BEA real GDP
+  // growth (key-gated on BEA_API_KEY). The Fed-decisions card reads a hand-kept
+  // table and needs no route, so it is not checked here.
+  { group: 'macro', path: '/live-data/economic-indicators', name: 'economic-indicators (BLS + BEA)', check: (j) => {
+    const legs = [
+      ['inflation', j.inflation],
+      ['unemployment', j.unemployment],
+      ['gdpGrowth', j.gdpGrowth],
+    ]
+    const live = legs.filter(([, s]) => s?.ok).map(([n]) => n)
+    const down = legs.filter(([, s]) => !s?.ok).map(([n, s]) => `${n}: ${s?.reason ?? 'no reason given'}`)
+    if (j.gdpGrowth?.configured === false && live.length === 2) {
+      return unconfigured(`BLS live (${live.join(', ')}); GDP needs BEA_API_KEY (honestly reported)`)
+    }
+    if (live.length === 0) throw new Error(`no leg answered — ${down.join(' · ')}`)
+    if (down.length > 0) return fallback(`${live.length}/3 live (${live.join(', ')}); ${down.join(' · ')}`)
+    const latest = j.inflation?.latest
+    return `3/3 live; CPI 12-month ${latest?.value}% (${latest?.period})`
+  }},
+
+  // T-486 (D254): TreasuryDirect's TA_WS — recent auction results + upcoming
+  // auctions, keyless. The two legs are independent (allSettled), so one leg
+  // down is FALLBACK with the leg's own error, not a dead route. The savings
+  // bond and CD figures are hand-kept tables and need no route check.
+  { group: 'macro', path: '/live-data/treasury-auctions', name: 'treasury-auctions (TreasuryDirect)', check: (j) => {
+    if (!j.ok) throw new Error(`neither leg answered — results: ${j.resultsError ?? '?'} · upcoming: ${j.upcomingError ?? '?'}`)
+    const down = []
+    if (j.resultsError) down.push(`results: ${j.resultsError}`)
+    if (j.upcomingError) down.push(`upcoming: ${j.upcomingError}`)
+    if (down.length > 0) return fallback(`${down.join(' · ')}`)
+    if ((j.results?.length ?? 0) === 0) throw new Error('results leg answered with zero auctions in the window')
+    const kinds = [...new Set(j.results.map((r) => r.kind))].sort().join('/')
+    return `${j.results.length} results (${kinds}) + ${j.upcoming?.length ?? 0} upcoming${j.skipped ? `; ${j.skipped} skipped` : ''}`
+  }},
+
+  // D258: every outstanding individual Treasury from the same TA_WS source —
+  // one row per security, figures from its latest completed auction. A
+  // security announced but not yet auctioned has no figure and is counted,
+  // not a failure.
+  { group: 'macro', path: '/live-data/treasury-securities', name: 'treasury-securities (outstanding list)', check: (j) => {
+    if (!j.ok) throw new Error(j.error ?? 'not ok')
+    const secs = j.securities ?? []
+    if (secs.length === 0) throw new Error('answered ok with zero outstanding securities')
+    const kinds = [...new Set(secs.map((s) => s.kind))].sort().join('/')
+    const announced = secs.filter((s) => !s.lastAuction).length
+    return `${secs.length} outstanding (${kinds})${announced ? `; ${announced} awaiting auction` : ''}${j.skipped ? `; ${j.skipped} skipped` : ''}`
+  }},
+
+  // T-487 (D256): ICE BofA index yields via the FRED API, key-gated on
+  // FRED_API_KEY. Without the key, configured:false is the designed answer —
+  // UNCONFIGURED, never FAIL (D21). With it, every row should carry both
+  // figures; a failed series nulls its own figure and is named in `failed`.
+  { group: 'macro', path: '/live-data/bond-yields', name: 'bond-yields (ICE BofA via FRED)', check: (j) => {
+    if (!j.ok) throw new Error(j.error ?? 'not ok')
+    if (!j.configured) return unconfigured('needs FRED_API_KEY (free registration) — honestly reported')
+    const rows = j.rows ?? []
+    if (rows.length === 0) throw new Error('configured but zero rows')
+    const figured = rows.filter((r) => r.effectiveYield && r.yieldToWorst).length
+    if ((j.failed?.length ?? 0) > 0) return fallback(`${figured}/${rows.length} rows whole; failed series: ${j.failed.join(', ')}`)
+    const corp = rows.find((r) => r.id === 'corp-all')
+    return `${rows.length} rows live; IG corporate EY ${corp?.effectiveYield?.valuePct}% / YTW ${corp?.yieldToWorst?.valuePct}% (${corp?.effectiveYield?.asOf})`
+  }},
+
   { group: 'macro', path: '/live-data/fx-rates', name: 'fx-rates (ECB official tier)', check: (j) => {
     if (!j.ok) throw new Error(j.error ?? 'not ok')
     const n = Object.keys(j.rates ?? {}).length

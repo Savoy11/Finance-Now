@@ -19,7 +19,7 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { FUND_CATALOG } from '../src/lib/data/fundCatalog'
-import { fetchNportReport, listNportFilings, resolveFundSeries } from '../src/lib/server/nport'
+import { fetchNewestNportReport, resolveFundSeries } from '../src/lib/server/nport'
 import { assetsReport, compareFiled, type AssetsLine, type FilingResult } from './lib/fundAssetsCheck'
 
 const args = process.argv.slice(2)
@@ -35,11 +35,10 @@ async function newestFiling(symbol: string): Promise<FilingResult> {
     const series = await resolveFundSeries(symbol)
     if (!series) return { kind: 'not-nport', why: 'not in the SEC’s fund ticker map' }
     await sleep(150)
-    const filings = await listNportFilings(series.seriesId, 3)
-    if (!filings.length) return { kind: 'not-nport', why: `series ${series.seriesId} has no NPORT-P filings` }
-    await sleep(150)
-    const report = await fetchNportReport(filings[0])
-    return { kind: 'nport', asOf: report.asOf, netAssets: report.netAssets, accession: filings[0].accession, filedAt: filings[0].filedAt }
+    // Newest PERIOD, not newest filing (the IBDV amendment trap, T-487).
+    const newest = await fetchNewestNportReport(series.seriesId, { pauseMs: 150 })
+    if (!newest) return { kind: 'not-nport', why: `series ${series.seriesId} has no NPORT-P filings` }
+    return { kind: 'nport', asOf: newest.report.asOf, netAssets: newest.report.netAssets, accession: newest.ref.accession, filedAt: newest.ref.filedAt }
   } catch (e) {
     return { kind: 'error', why: e instanceof Error ? e.message : String(e) }
   }

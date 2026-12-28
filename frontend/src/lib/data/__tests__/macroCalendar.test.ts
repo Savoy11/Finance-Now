@@ -72,7 +72,11 @@ describe('the release-date table', () => {
     for (const domain of ['bls.gov', 'bea.gov']) {
       const entry = SOURCE_TERMS.find((e) => e.domain === domain)
       expect(entry, domain).toBeDefined()
-      expect(entry!.verdict).toBe('approved')
+      // 'approved' until T-485 (D253, 2026-12-16): fetching the agencies' APIs
+      // attached each one's conditions (citation, BEA's verbatim notice), so
+      // both entries are 'conditional' now — still public domain either way.
+      expect(entry!.verdict).toBe('conditional')
+      expect(entry!.conditions?.length).toBeGreaterThan(0)
       expect(entry!.finding).toContain('public domain')
     }
     const hosts = DATA_SOURCES.find((d) => d.id === 'market-calendar')!.providers.map((p) => p.host)

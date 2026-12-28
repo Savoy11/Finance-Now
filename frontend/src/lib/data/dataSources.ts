@@ -570,6 +570,69 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     notes: 'Congress.gov’s own public feeds (T-481, D250): bills presented to the President, bills on the House and Senate floor, and the week’s most-viewed bills. Bill events with links, not news articles — the news routes’ legislation tagging (T-480) is a separate, text-only classifier. Each bill links to its congress.gov page and every surface names Congress.gov.',
   },
   {
+    id: 'economic-indicators', surface: 'Economic indicators (cycle page)', module: 'macro',
+    route: '/live-data/economic-indicators', status: 'live',
+    providers: [
+      { name: 'U.S. Bureau of Labor Statistics', host: 'api.bls.gov', url: 'https://www.bls.gov/developers/', role: 'primary', auth: 'none' },
+      { name: 'U.S. Bureau of Economic Analysis', host: 'apps.bea.gov', url: 'https://apps.bea.gov/API/signup/', role: 'primary', auth: 'key' },
+      // Not fetched: the Fed's rate decisions are a hand-copied table
+      // (lib/data/fedDecisions.ts), named so the Board's reuse terms stay under
+      // the same check as every fetched source — the market-calendar pattern.
+      { name: 'Federal Reserve Board', host: 'www.federalreserve.gov', url: 'https://www.federalreserve.gov/newsevents/pressreleases.htm', role: 'primary', auth: 'none' },
+    ],
+    staticData: [
+      'lib/data/fedDecisions.ts (every scheduled FOMC outcome since 2022 + the March 2020 anchor, copied from the Board’s releases; 90-day review clock)',
+      'lib/data/pastCycles.ts (named past periods with dated, sourced figures; yearly review clock)',
+    ],
+    cadence: '6h revalidate — the keyless BLS tier is 25 queries a day per IP, a terms condition (D253)',
+    notes: 'T-485 (D253). The CPI index and the unemployment rate from the BLS Public Data API (keyless v1; a free registered BLS_API_KEY moves to v2 and 500 queries a day), real GDP growth from the BEA Data API (BEA_API_KEY, free registration, required for every BEA request). The 12-month inflation figure is worked out here from the CPI index, the BLS’s own headline convention; unemployment and GDP growth are shown as published. BLS asks API users to cite the retrieval date and carry its cannot-vouch statement; BEA requires its verbatim notice — both render on the cycle page. The three legs are independent (allSettled), so a spent BLS allowance leaves GDP and the hand-kept Fed table standing.',
+  },
+  {
+    id: 'treasury-auctions', surface: 'Treasury auction results + upcoming auctions', module: 'macro',
+    route: '/live-data/treasury-auctions', status: 'live',
+    providers: [
+      { name: 'TreasuryDirect securities Web API (Bureau of the Fiscal Service)', host: 'www.treasurydirect.gov', url: 'https://www.treasurydirect.gov/legal-information/developers/web-api-terms/', role: 'primary', auth: 'none' },
+    ],
+    cadence: '1h revalidate',
+    notes: 'T-486 (D254). The TA_WS securities endpoints: recent auction results (high rate or yield, CUSIP, issue and maturity dates) and upcoming auctions by security type. Keyless under the Fiscal Service Web API terms, which ask that the source be named and content not be misrepresented; the Fiscal Service is cited wherever the figures show.',
+  },
+  {
+    id: 'treasury-securities', surface: 'Outstanding individual Treasuries (CUSIP, coupon, maturity, last auction)', module: 'macro',
+    route: '/live-data/treasury-securities', status: 'live',
+    providers: [
+      { name: 'TreasuryDirect securities Web API (Bureau of the Fiscal Service)', host: 'www.treasurydirect.gov', url: 'https://www.treasurydirect.gov/legal-information/developers/web-api-terms/', role: 'primary', auth: 'none' },
+    ],
+    cadence: '1h, memoized in the collector — the ~6 MB feed is past Next\u2019s 2 MB data-cache entry limit',
+    notes: 'D258. The TA_WS search endpoint, maturities from today on: one record per auction, collapsed to one row per outstanding security whose figures are its latest completed auction\u2019s (a dated auction result, never today\u2019s market yield — the label travels with the number). Feeds the individual-Treasuries browser on Bond Ladders and the compact card on Bonds & Rates; same keyless source and citation condition as treasury-auctions.',
+  },
+  {
+    id: 'bond-yields', surface: 'Bond index yields by type (effective yield + yield to worst)', module: 'macro',
+    route: '/live-data/bond-yields', status: 'live',
+    providers: [
+      { name: 'FRED® API (ICE BofA bond indices)', host: 'api.stlouisfed.org', url: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html', role: 'primary', auth: 'key' },
+    ],
+    cadence: '6h revalidate — the indices publish one reading a working day',
+    notes: 'T-487 (D256). ICE BofA index effective yield and semi-annual yield to worst for investment-grade corporate (overall, AA, BBB, and six maturity buckets 1–3Y to 15+Y), high yield (overall, BB, B, CCC & lower) and emerging-market corporate bonds, from the FRED API behind a free registered FRED_API_KEY (env-only). Each figure is dated by its own observation. The FRED endorsement notice and the ICE copyright line render with the figures; ICE’s notes grant the data for internal use only, so the launch step is ICE Data Indices’ written approval or the card is dropped (sourceTerms entry; T-151). Municipal indices have no free series there — stated on the card; muni funds carry their own figures.',
+  },
+  {
+    id: 'bond-ladder', surface: 'Bond ladder planner · savings bonds · CD rates', module: 'macro',
+    route: '/macro/bond-ladder (page; reads treasury-yield-curve + treasury-auctions + the tables below)', status: 'live',
+    providers: [
+      // Not fetched: the savings-bond rates are page text under TreasuryDirect's general terms,
+      // and the FDIC's national deposit rates are an HTML table over licensed inputs (S&P/SNL).
+      // Both are hand-copied, dated tables — named so their reuse terms stay under the same
+      // check as every fetched source, the market-calendar pattern.
+      { name: 'TreasuryDirect savings-bond pages (I/EE rates, hand-copied)', host: 'www.treasurydirect.gov', url: 'https://www.treasurydirect.gov/savings-bonds/i-bonds/', role: 'primary', auth: 'none' },
+      { name: 'FDIC National Rates and Rate Caps (CD rates, hand-copied)', host: 'www.fdic.gov', url: 'https://www.fdic.gov/national-rates-and-rate-caps', role: 'primary', auth: 'none' },
+    ],
+    staticData: [
+      'lib/data/savingsBondRates.ts (current I/EE rates, period and purchase limits, copied from TreasuryDirect; clock fires before each 1 May / 1 Nov rate reset)',
+      'lib/data/cdRates.ts (FDIC national average deposit rate per CD term, monthly publication, dated by its own as-of date; ~45-day clock)',
+    ],
+    cadence: 'hand-kept — savings-bond rates reset each 1 May / 1 Nov; FDIC rates publish the 3rd Monday monthly',
+    notes: 'T-486 (D254). The ladder planner prices Treasury rungs off the official par curve and the latest auction yields, CD rungs off the FDIC monthly national average or a rate the user types from their own bank or broker, and maturity-ETF rungs off the fund catalog. Savings bonds are covered as facts (purchase-only, said on-page). No figure is fetched from these two hosts by software.',
+  },
+  {
     id: 'futures-curve', surface: 'Futures term structure (forward curve)', module: 'macro',
     route: '/live-data/futures-curve', status: 'unavailable',
     providers: [{ name: 'None — no reachable source quotes dated contract months', role: 'primary', auth: 'none' }],

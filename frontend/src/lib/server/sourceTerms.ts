@@ -1027,15 +1027,23 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     // READ 2026-11-07 (T-456 d, D211) from a cloud session, not the owner's machine, so `seeded` until
     // the owner marks it read: "Linking and Copyright Information" (/bls/linksite.htm, last modified
     // 2016-08-05) and "BLS Copyright Information" (/opub/copyright-information.htm), which say the same.
-    // NOT FETCHED AT RUNTIME: the CPI and jobs-report dates are copied by hand into
-    // lib/data/releaseCalendar.ts. Registered because the app reuses BLS's information.
+    // READ AGAIN 2026-12-16 (T-485, D253), also from a cloud session: the BLS Public Data API Terms of
+    // Service (/developers/termsOfService.htm, "Last Modified Date: August 30, 2023") and the API FAQs
+    // (/developers/api_faqs.htm), because the API is now FETCHED AT RUNTIME: api.bls.gov serves the CPI
+    // index and the unemployment rate to /live-data/economic-indicators. The release DATES are still
+    // copied by hand into lib/data/releaseCalendar.ts, as before.
     domain: 'bls.gov',
     name: 'U.S. Bureau of Labor Statistics',
-    verdict: 'approved',
-    termsUrl: 'https://www.bls.gov/bls/linksite.htm',
+    verdict: 'conditional',
+    termsUrl: 'https://www.bls.gov/developers/termsOfService.htm',
     finding:
-      'Linking and Copyright Information, read 2026-11-07: "everything that we publish, both in hard copy and electronically, is in the public domain, except for previously copyrighted photographs and illustrations. You are free to use our public domain material without specific permission, although we do ask that you cite the Bureau of Labor Statistics as the source." Linking needs no permission. The BLS emblem is a registered trademark and is not used. Nothing on automated access. Used for the CPI and jobs-report release dates only, copied by hand; every surface showing them names BLS.',
-    reviewedAt: '2026-11-07',
+      'Public domain with citation, as read 2026-11-07 ("everything that we publish … is in the public domain … we do ask that you cite the Bureau of Labor Statistics as the source"). API Terms of Service, read 2026-12-16: no commercial restriction; "Users of the public API should cite the date that data were accessed or retrieved", and users must state that "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved" — the cycle page renders both (BLS_RETRIEVAL_NOTE). Exceeding or circumventing limits can be blocked. API FAQs: the unregistered v1 tier allows 25 queries a day; a free registered key (renewed yearly) allows 500. The 6-hour cache on /live-data/economic-indicators keeps two series inside the keyless allowance, which is shared per IP.',
+    conditions: [
+      'Cite the Bureau of Labor Statistics as the source, and the date the data was retrieved',
+      'Display the statement that BLS.gov cannot vouch for the data after retrieval (BLS_RETRIEVAL_NOTE)',
+      'Stay inside the API tier’s daily allowance — 25 queries keyless, 500 with a registered key renewed yearly',
+    ],
+    reviewedAt: '2026-12-16',
     review: 'seeded',
     confidence: 'high',
   },
@@ -1044,14 +1052,93 @@ export const SOURCE_TERMS: SourceTermsEntry[] = [
     // the Linking Policy (/about/policies-and-information/linking, last modified 2018-05-09), the
     // Policies and Information page and the Guidelines for Citing BEA. Its copyright-policy address
     // answers 404; the linking policy carries the statement.
-    // NOT FETCHED AT RUNTIME: the GDP and PCE dates are copied by hand into lib/data/releaseCalendar.ts.
+    // READ AGAIN 2026-12-16 (T-485, D253), also from a cloud session: the BEA API Terms of Service
+    // Agreement (apps.bea.gov/API/_pdf/bea_api_tos.pdf, in full), because the API is now FETCHED AT
+    // RUNTIME: apps.bea.gov serves real GDP growth (NIPA T10101) to /live-data/economic-indicators,
+    // behind a free registered BEA_API_KEY. The release DATES are still copied by hand into
+    // lib/data/releaseCalendar.ts, as before.
     domain: 'bea.gov',
     name: 'U.S. Bureau of Economic Analysis',
-    verdict: 'approved',
-    termsUrl: 'https://www.bea.gov/about/policies-and-information/linking',
+    verdict: 'conditional',
+    termsUrl: 'https://apps.bea.gov/API/_pdf/bea_api_tos.pdf',
     finding:
-      'Linking Policy, read 2026-11-07: "unless stated otherwise, the information posted on the BEA Web site is in the public domain and may be used or reproduced without specific permission. A citation such as "Source: U.S. Bureau of Economic Analysis" would be appreciated." "As a U.S. Government agency, BEA is not permitted to endorse or recommend any commercial products or services"; a reference must not suggest an endorsement. The logo may be used only to identify a link, and is not used. Nothing on automated access. Used for the GDP and PCE (Personal Income and Outlays) release dates only, copied by hand; every surface showing them names BEA.',
-    reviewedAt: '2026-11-07',
+      'Public domain with citation, as read 2026-11-07 ("the information posted on the BEA Web site is in the public domain and may be used or reproduced without specific permission"). API Terms of Service Agreement, read 2026-12-16: use is granted to "search, display, analyze, retrieve, view and otherwise ‘get’ information from BEA data", with no commercial restriction. CONDITION: "All services, which utilize or access the API, should display the following notice prominently within the application: ‘This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA.’" — rendered verbatim wherever BEA figures show (BEA_NOTICE, held by test). The BEA name must not imply endorsement; content must not be modified and still claimed as BEA’s; limits may apply and circumventing them can be blocked (none are stated numerically).',
+    conditions: [
+      'Display, prominently and verbatim: "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA." (BEA_NOTICE)',
+      'Never imply BEA endorsement; never modify content and still attribute it to BEA',
+      'Register for the free BEA_API_KEY and respect any limits BEA sets',
+    ],
+    reviewedAt: '2026-12-16',
+    review: 'seeded',
+    confidence: 'high',
+  },
+  {
+    // READ 2026-12-22 (T-486, D254) from a cloud session, so `seeded` until the owner marks it read:
+    // the Terms and Conditions for Web APIs (/legal-information/developers/web-api-terms/) and the
+    // general Terms & Conditions (/legal-information/terms/). The old securities-API doc page
+    // (/webapis/webapisecurities.htm) now only points at api-community.fiscal.treasury.gov, which
+    // renders nothing to a script; the TA_WS endpoint itself answers and its fields were read from a
+    // live response. FETCHED AT RUNTIME: www.treasurydirect.gov/TA_WS serves auction results and
+    // upcoming auctions to /live-data/treasury-auctions. The savings-bond rates and purchase limits
+    // are NOT fetched: they are page text under the general terms, copied by hand into
+    // lib/data/savingsBondRates.ts with the Bureau cited, the fedDecisions pattern.
+    domain: 'treasurydirect.gov',
+    name: 'TreasuryDirect (Bureau of the Fiscal Service)',
+    verdict: 'conditional',
+    termsUrl: 'https://www.treasurydirect.gov/legal-information/developers/web-api-terms/',
+    finding:
+      'Two documents with different reach. The Web API terms are permissive: the Fiscal Service APIs may be used "to develop a service or services to search, display, analyze, retrieve, view" its content, the Fiscal Service name may be used "to identify the source of the API content", content must not be modified "in any manner which could reasonably be interpreted" as misrepresenting it, access may be limited or blocked, and no key or registration is required. The GENERAL site terms are narrower for page material: "You may view, download and print material on this site for non-commercial personal use only", "you may not publicly display, perform, transmit, list, modify, reproduce, distribute", and "You should not assume anything on this site is necessarily in the public domain" — though government works "generally cannot be copyrighted" and the Bureau asks for credit. The auction feed rides the API terms; the hand-copied savings-bond rates (facts: the current I/EE rates, period and purchase limits) sit nearer the general terms, which is personal use before launch (D96) and a T-151 launch question after it.',
+    conditions: [
+      'Name TreasuryDirect / the Bureau of the Fiscal Service as the source wherever its figures show',
+      'Never modify API content in a way that could misrepresent it; respect the right-to-limit (the route caches)',
+      'Savings-bond rates are hand-copied page facts, never fetched by software; re-read the general-terms republication clause at launch (T-151)',
+    ],
+    reviewedAt: '2026-12-22',
+    review: 'seeded',
+    confidence: 'medium',
+  },
+  {
+    // READ 2026-12-22 (T-486, D254) from a cloud session, so `seeded` until the owner marks it read:
+    // the National Rates and Rate Caps page (/national-rates-and-rate-caps, monthly, third Monday) and
+    // the website policies page (/about/website-policies). NOT FETCHED AT RUNTIME: the monthly national
+    // deposit rates (CD terms 1–60 months) are copied by hand into lib/data/cdRates.ts, dated by the
+    // publication's own as-of date, because the publication is an HTML table with no machine-readable
+    // form and its figures carry a third-party source line.
+    domain: 'fdic.gov',
+    name: 'Federal Deposit Insurance Corporation',
+    verdict: 'conditional',
+    termsUrl: 'https://www.fdic.gov/about/website-policies',
+    finding:
+      'The National Rates and Rate Caps publication gives the national average deposit rate per CD term, published "every 3rd Monday of each month" from prior-month-end data. Its table carries, verbatim: "Source: S&P Capital IQ Pro; SNL Financial Data. Calculations: FDIC." — the averages are the FDIC\'s own calculation over licensed inputs. The policies page states no public-domain or reuse licence and no automated-access rule, and warns that "Permission to use copyrighted materials must be obtained from the original source and cannot be obtained from the FDIC." Nothing here is fetched by software: the figures are hand-copied monthly as dated facts with the FDIC named and its source line carried. Whether republishing the FDIC\'s published averages needs more than that credit is a counsel question (brief A18) — facts and government calculations are not copyrightable, but the inputs are licensed, so the cautious record is kept.',
+    conditions: [
+      'Never fetched by software — figures hand-copied from the monthly publication, dated by its own as-of date',
+      "Carry the FDIC's name and its verbatim source line (S&P Capital IQ Pro; SNL Financial Data; Calculations: FDIC) beside the figures",
+      'Counsel reviews the third-party-inputs question before launch (brief A18)',
+    ],
+    reviewedAt: '2026-12-22',
+    review: 'seeded',
+    confidence: 'medium',
+  },
+  {
+    // READ 2026-12-23 (T-487, D256) from a cloud session, so `seeded` until the owner marks it read:
+    // the FRED® API Terms of Use (fred.stlouisfed.org/docs/api/terms_of_use.html, in full) and the
+    // ICE Data terms block that the ICE BofA series carry in their own `notes` field (read from a
+    // live /fred/series response for BAMLC0A0CMEY). FETCHED AT RUNTIME: api.stlouisfed.org serves
+    // the ICE BofA bond-index yields (effective yield + semi-annual yield to worst) to
+    // /live-data/bond-yields, behind a free registered FRED_API_KEY.
+    domain: 'stlouisfed.org',
+    name: 'FRED® API (Federal Reserve Bank of St. Louis) — ICE BofA bond indices',
+    verdict: 'conditional',
+    termsUrl: 'https://fred.stlouisfed.org/docs/api/terms_of_use.html',
+    finding:
+      'Two layers with different reach. The FRED API terms require, verbatim and prominently: "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." — rendered wherever the figures show (FRED_API_NOTICE, held by test); proprietary notices affixed to data must not be removed; an application for other users must link these terms in its own terms of use (a launch step for the (legal) pages); and "Before using data series owned by third parties for anything other than your own personal use, you must contact the data owner to obtain permission. The Federal Reserve Bank of St. Louis cannot give you such permission." The ICE BofA series are exactly such third-party series, and their notes state: "Copyright, 2023, ICE Data Indices. Reproduction of this data in any form is prohibited except with the prior written permission of ICE Data Indices." and that end-of-day index values and statistics ("Top Level Data") "are being provided for your internal use only and you are not authorized or permitted to publish, distribute or otherwise furnish Top Level Data to any third-party without prior written approval of ICE Data", with ICE enforceable as a third-party beneficiary. Before launch this is personal use (D96); AT LAUNCH the figures reach third parties, so the launch step is ICE Data Indices\u2019 prior written approval or the card is dropped — the Marketaux shape (T-151).',
+    conditions: [
+      'Display, prominently and verbatim: "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." (FRED_API_NOTICE)',
+      'Carry the ICE copyright line with the figures and never remove affixed proprietary notices (ICE_COPYRIGHT_NOTICE)',
+      'ICE "Top Level Data" is internal-use-only: showing it to anyone but the owner needs ICE Data Indices\u2019 prior written approval — a hard launch step (T-151), or the surface is dropped at launch',
+      'Free registered FRED_API_KEY; stay inside reasonable bandwidth; link the FRED API Terms of Use from the app\u2019s own terms at launch',
+    ],
+    reviewedAt: '2026-12-23',
     review: 'seeded',
     confidence: 'high',
   },

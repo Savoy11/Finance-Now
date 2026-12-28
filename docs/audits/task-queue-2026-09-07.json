@@ -59,25 +59,24 @@
   "critic_gaps_added": 0
  },
  "counts": {
-  "total_verified": 427,
-  "outstanding": 424,
+  "total_verified": 431,
+  "outstanding": 428,
   "by_status": {
-   "closed": 296,
+   "closed": 297,
    "parked": 120,
-   "open": 8,
-   "blocked": 0
+   "open": 11
   },
   "by_owner_role": {
    "remote-dev": 126,
-   "either": 61,
-   "owner-decision": 151,
+   "either": 64,
+   "owner-decision": 152,
    "owner-machine": 86
   },
   "closed_but_listed_open_in_docs": 60,
-  "closed_by_annotation": 296,
-  "counts_recomputed_on": "2026-12-09",
+  "closed_by_annotation": 297,
+  "counts_recomputed_on": "2026-12-24",
   "counts_note": "by_status, by_owner_role, outstanding, total and closed_by_annotation are RECOMPUTED from the items — they are NOT generation-time facts like generated_at and main_sha, which annotations.note protects. They had drifted to open:159/closed:15 against an actual 134/40, reading as current while two weeks stale. Recompute them in any change that moves a status. by_owner_role and outstanding were added to the recompute set on 2026-09-23 after an integrity check found by_owner_role summing to 338 of 348 and outstanding at 346 — neither had been touched since generation.",
-  "total": 424
+  "total": 428
  },
  "blocking_decisions": [
   {
@@ -18277,6 +18276,120 @@
      "quote": "judged against npm run agent-eval (D20: the owner judges prompts, a report never tunes)"
     }
    ]
+  },
+  {
+   "id": "T-485",
+   "title": "Economic-cycle section: where we are, from monetary and fiscal decisions (owner request via the ledger workspace)",
+   "status": "closed",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-16",
+    "by": "owner, on the ledger page's 'Added since the ledger began' workspace (row cf2c0o0ed5g90ovmx4ys), then pointed at in chat the same day",
+    "why": "Owner (verbatim): \"Lets add a section that breaks down the current where we are in the current economic cycle.  This should be supported by monetary and fiscal decisions.  I would also like to use this help determine what types of investments would be best to focus on.\""
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "T-446",
+    "T-464",
+    "T-456",
+    "T-481",
+    "T-480"
+   ],
+   "summary": "A visual section (natural home: the Macro module) that reads where the economy stands in its cycle, grounded in monetary and fiscal decisions. What already exists to build on: the official yield curve with its shape and the 10Y-2Y / 10Y-3M gaps dated through every stretch below zero (T-446, T-464); expected inflation from the same curve; the FOMC meeting and CPI/jobs/GDP/PCE release calendars (T-456 — DATES only, no readings); bills moving through Congress (T-481) and legislation-tagged news (T-480). What does NOT exist anywhere in the app: a single economic READING — no CPI figure, GDP growth rate, unemployment rate, and not the Fed's rate decisions themselves. Each candidate source is its own decision: the Fed's rate decisions as a hand-kept dated table (the fomcCalendar pattern, keyless); BLS/BEA data APIs (both public domain and already seeded as citation-only entries — fetching them is new and needs the terms read); FRED (a new source, terms unread); or Alpha Vantage's economic endpoints (a registered, keyed source, 25 requests a day free). Two edges the scope proposal must put to the owner: (1) 'which investments would be best to focus on' is the recommendation shape the recorded decisions remove (RP-3; D14, D26, D64 — a ranking or verdict reads as advice, a regulated activity). The buildable form inside that line is facts: the indicator readings themselves, and at most the dated, sourced record of how asset classes behaved in past cycles — never 'best now'; whether even that ships is an owner decision with a counsel question beside it (the D237/A15 and T-473/A16 pattern: build the facts, park the sharp edge for counsel). (2) 'Where we are in the cycle' is itself a judgment, not a fact — NBER dates recessions years after the fact — so the section should show the indicator facts and name + date any framework it uses, never assert a phase as settled.",
+   "next_action": null,
+   "sources": [
+    {
+     "file": "ledger artifact db, collection 'added'",
+     "lines": "row cf2c0o0ed5g90ovmx4ys, 2026-12-16",
+     "quote": "breaks down the current where we are in the current economic cycle. This should be supported by monetary and fiscal decisions."
+    }
+   ],
+   "closure": {
+    "status_was": "open",
+    "closed_on": "2026-12-16",
+    "basis": "verified-here",
+    "verdict": "close",
+    "reason": "Built the day the scope was decided (D253, all four recommended options). /macro/cycle, module-gated with a nav entry and a compact CycleOverviewCard on the Macro overview. Sources as decided: the BLS Public Data API (CPI index, unadjusted, with the 12-month change worked out here by the BLS's own convention; unemployment as published; keyless v1 under a 6h cache honouring the 25/day-per-IP allowance, BLS_API_KEY moving to v2's 500/day) and the BEA Data API (real GDP growth, NIPA T10101 line 1, as published, behind the free BEA_API_KEY, honestly unconfigured without it); both API terms read in full 2026-12-16 and their conditions rendered on-page verbatim (BLS retrieval date + cannot-vouch line, BEA's prescribed notice), sourceTerms entries moved to conditional/seeded with the quotes. The Fed's decisions are a hand-kept table (fedDecisions.ts): every scheduled meeting's outcome since 2022 plus the March 2020 anchor, structurally tested (quarter-point bands, holds keep the range, rows fall on the calendar's decision days), 90-day clock. The two sharp edges landed as decided: the four-phase diagram carries NO phase marker and its caption says phases are dated only in hindsight (a test fails on a marker); the investments half is pastCycles.ts — four named periods with the NBER's dates, the Fed's path, dated S&P 500 closes with the percent DERIVED from them, sources on every row, a not-a-forecast framing line, and a test banning verdict/instruction words — with the residual advice-adjacency filed as counsel question A17 (the D237/D245 built-now pattern). Data-methods section added (D163); audit-harness check added; registry/overview wiring pinned by cyclePage.test.ts.",
+    "evidence": [
+     "frontend/src/lib/data/fedDecisions.ts — the decisions table + provenance (90-day clock)",
+     "frontend/src/lib/data/economicIndicators.ts — parsers, the computed 12-month change, BEA_NOTICE/BLS_RETRIEVAL_NOTE verbatim",
+     "frontend/src/lib/server/economicIndicators.ts + frontend/src/app/live-data/economic-indicators/route.ts — the collector and route",
+     "frontend/src/lib/data/pastCycles.ts — the past-periods record (365-day clock); % moves derived by stockMovePct",
+     "frontend/src/app/(dashboard)/macro/cycle/ + components/markets/{CycleDiagram,CycleIndicators,PastCyclesCard,CycleOverviewCard}.tsx",
+     "frontend/src/lib/data/__tests__/{fedDecisions,economicIndicators,pastCycles,cyclePage}.test.ts — 52 tests",
+     "frontend/src/lib/server/sourceTerms.ts — bls.gov/bea.gov read 2026-12-16, conditional with conditions",
+     "docs/decisions/2026-12-16-owner-decisions.md — D253; docs/assessments/counsel-brief-2026-10-26.md — A17"
+    ]
+   }
+  },
+  {
+   "id": "T-486",
+   "title": "Bond ladders: all bond types, defined-maturity ETF rungs, CDs, annuities, and fund tax/minimum facts (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-22",
+    "by": "owner, in chat, in five messages the same day",
+    "why": "Owner (verbatim, in order): \"I want to expand the macro section to consider all types of bonds with a goal of setting up bond ladders\"; \"I also want to try and incorporate CDs as well.\"; \"For all of the fund pages I want to ensure that fees and tax structure are being considered.\"; \"For all funds we should also see minimum requirements for things like holding investment and investing.\"; \"Let's also add annuities\""
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "large",
+   "related_ids": [
+    "T-485",
+    "T-446",
+    "T-464"
+   ],
+   "summary": "Scoped by D254 (all recommended options, 2026-12-22): a /macro/bond-ladder page whose calculator lays out one rung per year — Treasuries off the official par curve (interpolation labeled), defined-maturity ETFs from the catalog (27 iShares iBonds added, every figure from primary SEC filings), and CDs at the FDIC's exact-term national average or a typed rate; individual corporate/muni bonds excluded with the reason shown (no free per-bond source). The full bond-types sweep as facts (Treasuries, TIPS, savings bonds hand-copied under TreasuryDirect's terms, agency/MBS, corporate, high-yield, muni, international, CDs, annuities), an annuity typed-quote calculator whose implied payout rate always carries the not-a-yield sentence (counsel A18), live auction results from the Fiscal Service's securities API (new seeded source), and on every fund page the tax-structure wrapper (1099 vs K-1 vs grantor trust vs PFIC, each verified against the issuers' own filings) plus the prospectus-read minimum (all 12 mutual funds, accessions kept). Remaining owner-machine steps: the D27 quote probe for the 27 new funds, and ratifying the TreasuryDirect/FDIC terms reads.",
+   "evidence": "docs/decisions/2026-12-22-owner-decisions.md (D254); built on branch claude/upbeat-allen-cru6ir the same day"
+  },
+  {
+   "id": "T-487",
+   "title": "Bond explorer on Bonds & Rates: all bond types, duration/rate sorting, index YTW and YTM (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-23",
+    "by": "owner, in chat",
+    "why": "Owner (verbatim): \"For the bond rate page we need build a way to explore all bond types including corporate, municipal, and international.  I would also like to see a way to sort by duration and rate. As well as YTW and YTM\""
+   },
+   "owner_role": "either",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-486",
+    "T-485",
+    "T-151"
+   ],
+   "summary": "Scoped by D256 (all recommended options, 2026-12-23): on /macro/rates, (1) an Index Yields card — ICE BofA effective yield + semi-annual yield to worst for IG corporate (overall, AA, BBB, six maturity buckets), high yield by rating and EM corporate, via the FRED API behind a free env FRED_API_KEY, 28 series each verified against a live /fred/series response, each figure dated by its own observation; munis have no free index series, said on-card; and (2) a Bond Fund Explorer — all 53 catalog bond funds, kind filter chips, sortable by duration/yield/fee/maturity (default alphabetical, the D248 line), durations read in bulk offline from each fund's newest filed N-PORT period (npm run bond-durations:build; the IBDV amendment trap caught and guarded), yields as D166 shows them, per-fund YTM/YTW linked to each fund's own page. ⚠ The FRED terms read found ICE's grant is INTERNAL USE ONLY: fine pre-launch (D96); the launch step is ICE Data Indices' written approval or the card is dropped (T-151, the Marketaux shape). Remaining owner steps: ratify the stlouisfed.org terms read; decide the ICE enquiry before launch; follow-up fix for the fund page's own duration card, which reads filings[0] and shows IBDV a 2023 period.",
+   "evidence": "docs/decisions/2026-12-23-owner-decisions.md (D256); built on branch claude/upbeat-allen-cru6ir the same day"
+  },
+  {
+   "id": "T-488",
+   "title": "Individual bonds for DIY ladders: Treasuries browser built; FINRA/MSRB question open (owner request)",
+   "status": "open",
+   "confidence": "high",
+   "blocking_decision": null,
+   "opened": {
+    "on": "2026-12-24",
+    "by": "owner, in chat",
+    "why": "Owner (verbatim): \"Also the bonds and rates pages shows bond funds but not individual bonds which we would want for those that want to make their own bond ladders using individual bonds.\""
+   },
+   "owner_role": "owner-decision",
+   "category": "feature",
+   "effort": "medium",
+   "related_ids": [
+    "T-486",
+    "T-487",
+    "T-151"
+   ],
+   "summary": "Scoped by D258 (2026-12-24: \"Also pursue FINRA/MSRB\"; placement \"Both\"). BUILT: the individual-Treasuries browser — /live-data/treasury-securities reads the TA_WS search endpoint (keyless, maturities from today on; the ~6 MB feed is memoized in the collector, past Next's 2 MB data-cache entry limit) and collapses one record per auction to one row per outstanding security, whose figure is its latest completed auction's in its own kind's vocabulary, dated by that auction's day and said to not be today's market yield; TreasurySecuritiesBrowser on /macro/bond-ladder#treasuries (kind + maturity-year filters, soonest maturity first), TreasurySecuritiesCard counts + link on /macro/rates. OPEN (why this item stays): individual corporate (FINRA/TRACE) and municipal (MSRB/EMMA) bonds — FINRA's free web product sits behind a Fixed Income Data User Agreement nobody has read and its paid files bar redistribution; the MSRB has no free automated route at all (subscription + CUSIP Global Services License). The groundwork memo with the documents to read and the T-151 questions is docs/licensing/finra-msrb-bond-data-2026-12-24.md (LEGAL-REVIEW §11); nothing registered or fetched, neither host in sourceTerms.ts until a fetch is proposed against a reading. Owner steps: read the FINRA Fixed Income Data User Agreement (and API ToS if that route is wanted); decide whether a paid MSRB subscription is worth pursuing at all, else record munis as staying absent.",
+   "evidence": "docs/decisions/2026-12-24-owner-decisions.md (D258); Treasuries half built on branch claude/upbeat-allen-cru6ir the same day"
   }
  ],
  "closed_but_still_listed_as_open_in_docs": [
